@@ -12,10 +12,8 @@ plot_correlation_heatmap <- function(correlations, mode = "light", correlation_m
   legend_inside <- variable_count >= 8
   lower_triangle <- filter(correlations, as.integer(variable_x) <= as.integer(variable_y))
   has_anchor <- !is.null(anchor) && anchor %in% levels(correlations$variable_x)
-  axis_label <- function(name) {
-    marked <- if (has_anchor) ifelse(name == anchor, paste0(name, " *"), name) else name
-    wrap_axis_text(marked, heatmap_label_width)
-  }
+  mark_anchor <- function(name) if (has_anchor) ifelse(name == anchor, paste0(name, " *"), name) else name
+  x_axis_label <- function(name) wrap_axis_text(mark_anchor(name), heatmap_label_width)
   anchor_cells <- if (has_anchor) filter(lower_triangle, variable_x == anchor | variable_y == anchor) else lower_triangle[0, ]
   subtitle <- paste0(
     variable_count, " variables, ordered by similarity",
@@ -31,8 +29,8 @@ plot_correlation_heatmap <- function(correlations, mode = "light", correlation_m
       name = correlation_symbol(correlation_method),
       guide = guide_colourbar(barwidth = unit(0.45, "cm"), barheight = unit(4.5, "cm"), title.position = "top")
     ) +
-    scale_x_discrete(limits = levels(correlations$variable_x), labels = axis_label) +
-    scale_y_discrete(limits = rev(levels(correlations$variable_y)), labels = axis_label) +
+    scale_x_discrete(limits = levels(correlations$variable_x), labels = x_axis_label) +
+    scale_y_discrete(limits = rev(levels(correlations$variable_y)), labels = mark_anchor) +
     labs(
       title = "Correlation heatmap",
       subtitle = subtitle,
@@ -42,7 +40,6 @@ plot_correlation_heatmap <- function(correlations, mode = "light", correlation_m
     theme_macro(mode) +
     theme(
       axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, lineheight = 0.85),
-      axis.text.y = element_text(lineheight = 0.85),
       panel.grid = element_blank(),
       legend.direction = "vertical",
       legend.position = if (legend_inside) "inside" else "right",

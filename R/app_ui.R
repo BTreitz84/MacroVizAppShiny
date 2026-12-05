@@ -273,7 +273,7 @@ plot_tabs <- function(panel, catalog, build) {
       relationships_toolbar(catalog),
       conditionalPanel(
         condition = equals_view("relationship_view", view_heatmap),
-        plotOutput("heatmap", height = relationship_plot_height, fill = FALSE)
+        plotOutput("heatmap", height = "auto", fill = FALSE)
       ),
       conditionalPanel(
         condition = equals_view("relationship_view", view_ranking),

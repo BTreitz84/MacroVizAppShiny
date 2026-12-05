@@ -341,7 +341,10 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
     output$time_series <- renderPlot(res = plot_resolution, bg = "transparent", time_series_chart(plot_mode()))
     output$by_period <- renderPlot(res = plot_resolution, bg = "transparent", by_period_chart(plot_mode()))
     output$lead_lag <- renderPlot(res = plot_resolution, bg = "transparent", lead_lag_chart(plot_mode()))
-    output$heatmap <- renderPlot(res = plot_resolution, bg = "transparent", heatmap_chart(plot_mode()))
+    heatmap_height <- function() {
+      tryCatch(heatmap_height_px(length(heatmap_variables())), error = function(e) heatmap_min_height_px)
+    }
+    output$heatmap <- renderPlot(res = plot_resolution, bg = "transparent", height = heatmap_height, heatmap_chart(plot_mode()))
     output$ranking_plot <- renderPlot(res = plot_resolution, bg = "transparent", ranking_chart(plot_mode()))
     output$ranking_table <- renderReactable({
       ranking <- ranking_shown()
@@ -459,13 +462,18 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
       updateSliderInput(session, "y_lag", value = swapped$y_lag)
     })
 
+    download_height <- function() {
+      showing_heatmap <- identical(input$tabs, "Relationships") && identical(input$relationship_view, view_heatmap)
+      if (showing_heatmap) max(download_height_inches, heatmap_height() / plot_resolution) else download_height_inches
+    }
+
     output$download_png <- downloadHandler(
       filename = function() download_filename(input$tabs, input$x_var, input$y_var, "png", current_view()),
       content = function(file) {
         chart <- with_source_note(chart_for_tab(input$tabs, "light"))
         ggsave(
           file, chart, device = "png", bg = "white",
-          width = download_width_inches, height = download_height_inches, dpi = download_dpi
+          width = download_width_inches, height = download_height(), dpi = download_dpi
         )
       }
     )

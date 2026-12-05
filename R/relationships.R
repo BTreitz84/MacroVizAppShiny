@@ -1,5 +1,12 @@
 max_heatmap_variables <- 30
 heatmap_label_limit <- 20
+heatmap_min_height_px <- 520
+heatmap_row_px <- 26
+heatmap_margin_px <- 260
+
+heatmap_height_px <- function(n_variables) {
+  max(heatmap_min_height_px, heatmap_row_px * n_variables + heatmap_margin_px)
+}
 min_overlap_for_matrix <- 24
 min_overlap_for_ranking <- 60
 ranking_top_n <- 15
