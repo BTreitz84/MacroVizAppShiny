@@ -114,7 +114,13 @@ plot_by_decade <- function(pair, x_label, y_label, show_regression = TRUE, show_
     scale_colour_decade() +
     labs(title = paste(y_label, "vs", x_label, "by decade"), x = x_label, y = y_label) +
     guides(colour = "none") +
-    theme_macro()
+    theme_macro() +
+    theme(
+      panel.border = element_rect(colour = "grey40", fill = NA, linewidth = 0.6),
+      strip.background = element_rect(colour = "grey40", fill = "grey92", linewidth = 0.6),
+      strip.text = element_text(face = "bold"),
+      panel.spacing = unit(0.8, "lines")
+    )
 
   if (show_regression) {
     enough_data <- pair |>
