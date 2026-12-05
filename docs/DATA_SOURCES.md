@@ -73,11 +73,11 @@ Event-level series from the authors' files, summed by month with zeros between a
 | BBB yield, CCC yield | ICE BofA via FRED. Series ids not recorded; candidates BAMLC0A4CBBBEY and BAMLH0A3HYCEY | verified (provider) |
 | Wilshire 5000 returns | Wilshire Associates via FRED. Series id not recorded and no current FRED series found | verified (provider) |
 | VOL | Low-volatility factor (your identification; Robeco glossary page defines it in words and names no dataset). Data provider not recorded | probable |
-| CMS | not recorded anywhere in the project | unknown |
+| CMS | Possible expansion "Conservative, Momentum, Sentiment" (Robeco), supplied by you; the supporting text is hedged and names no dataset or paper. Data provider not recorded | unknown |
 
 ## Open questions
 
-- **CMS** (legacy): no record of what it is or where it comes from.
+- **CMS** (legacy): the text you supplied reads CMS as Robeco's Conservative, Momentum and Sentiment signals, but it is phrased as "if CMS is shorthand for...", describes Robeco's strategy and names no dataset or paper. I recorded it as a possible expansion only. The data provider is still not recorded.
 - **VOL** (legacy): identified as the low-volatility factor, but I found no data provider or dataset. The Robeco page you gave defines the factor only in words.
 - **Legacy series in general**: the workbook has no documentation. The FRED-sourced ones (BBK components, BBB and CCC yields, Wilshire 5000) rest on your statement; their FRED series ids were never recorded. The BBK components do exist on FRED today, and the BBB and CCC yields exist there for the last three years only. The mispricing and anomaly series (Stambaugh and Yuan) are inferred from their names.
 - **Jarocinski-Karadi, Bu-Rogers-Wu, Wu-Xia files**: they have no readme. The JK attribution rests on the file name; Wu-Xia on the file names and your pointer.
