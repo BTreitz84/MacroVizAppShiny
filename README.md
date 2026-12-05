@@ -4,7 +4,7 @@ Shiny app for exploring how US macro and factor series relate to each other. Mon
 
 - **Scatter:** dots with a fit, or a connected path that joins the months in time order.
 - **Over time:** both series with recession shading, standardized to share one axis, or the rolling and expanding correlation.
-- **By decade:** one panel per decade, or per era (preset macro regimes or your own start years).
+- **By period:** one panel per decade, per era (your own start years), or recession vs expansion.
 - **Lead / lag:** tries every lead and lag from -24 to +24 months.
 - **Relationships:** a clustered lower-triangle correlation heatmap that starts with the top k variables most correlated with the X (or Y) variable and lets you add or remove variables freely, and a ranking of every variable by how closely it moves with X (or Y), optionally at its best lead or lag.
 - **Data:** a searchable overview table.

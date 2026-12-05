@@ -178,7 +178,7 @@ app_server <- function(panel, catalog) {
       switch(input$scatter_view, "Dots" = dots_scatter_chart(mode), "Connected path" = connected_scatter_chart(mode))
     }
 
-    by_decade_chart <- function(mode) {
+    by_period_chart <- function(mode) {
       require_enough_pairs(pair())
 
       if (identical(input$by_group, group_eras)) {
@@ -186,6 +186,11 @@ app_server <- function(panel, catalog) {
         validate(need(!is.null(breaks), era_breaks_help))
         plot_by_era(
           pair(), breaks, x_axis_label(), y_axis_label(),
+          input$show_regression, input$show_correlation, mode, input$correlation_method
+        )
+      } else if (identical(input$by_group, group_recessions)) {
+        plot_by_recession(
+          pair(), x_axis_label(), y_axis_label(),
           input$show_regression, input$show_correlation, mode, input$correlation_method
         )
       } else {
@@ -225,7 +230,7 @@ app_server <- function(panel, catalog) {
         tab,
         "Scatter" = scatter_chart(mode),
         "Over time" = time_series_chart(mode),
-        "By decade" = by_decade_chart(mode),
+        "By period" = by_period_chart(mode),
         "Lead / lag" = lead_lag_chart(mode),
         "Relationships" = relationships_chart(mode)
       )
@@ -235,7 +240,7 @@ app_server <- function(panel, catalog) {
       switch(
         tab,
         "Scatter" = export_pair(pair(), x_axis_label(), y_axis_label()),
-        "By decade" = export_pair(pair(), x_axis_label(), y_axis_label()),
+        "By period" = export_pair(pair(), x_axis_label(), y_axis_label()),
         "Over time" = if (identical(input$time_view, view_correlation)) {
           export_correlation_over_time(correlation_over_time_data())
         } else {
@@ -256,7 +261,7 @@ app_server <- function(panel, catalog) {
         input$tabs,
         "Scatter" = input$scatter_view,
         "Over time" = input$time_view,
-        "By decade" = input$by_group,
+        "By period" = input$by_group,
         "Relationships" = input$relationship_view,
         NULL
       )
@@ -272,7 +277,7 @@ app_server <- function(panel, catalog) {
 
     output$scatter <- renderPlot(res = plot_resolution, bg = "transparent", scatter_chart(plot_mode()))
     output$time_series <- renderPlot(res = plot_resolution, bg = "transparent", time_series_chart(plot_mode()))
-    output$by_decade <- renderPlot(res = plot_resolution, bg = "transparent", by_decade_chart(plot_mode()))
+    output$by_period <- renderPlot(res = plot_resolution, bg = "transparent", by_period_chart(plot_mode()))
     output$lead_lag <- renderPlot(res = plot_resolution, bg = "transparent", lead_lag_chart(plot_mode()))
     output$heatmap <- renderPlot(res = plot_resolution, bg = "transparent", heatmap_chart(plot_mode()))
     output$ranking_plot <- renderPlot(res = plot_resolution, bg = "transparent", ranking_chart(plot_mode()))

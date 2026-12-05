@@ -65,3 +65,15 @@ test_that("every chart builds in both colour modes", {
     expect_s3_class(plot_by_decade(pair, "x", "y", mode = mode), "ggplot")
   }
 })
+
+test_that("the recession split labels each month and builds in both colour modes", {
+  pair <- prepare_pair(toy_panel(), "rising", "doubling")
+  for (mode in c("light", "dark")) {
+    plot <- plot_by_recession(pair, "x", "y", mode = mode)
+    expect_s3_class(plot, "ggplot")
+    expect_no_warning(ggplot2::ggplot_build(plot))
+  }
+  periods <- plot_by_recession(pair, "x", "y")$data$period
+  expect_equal(levels(periods), recession_states)
+  expect_equal(sum(periods == "Recession"), sum(pair$recession))
+})

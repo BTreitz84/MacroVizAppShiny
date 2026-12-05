@@ -153,6 +153,19 @@ plot_by_era <- function(pair, breaks, x_label, y_label, show_regression = TRUE, 
   )
 }
 
+recession_states <- c("Expansion", "Recession")
+
+plot_by_recession <- function(pair, x_label, y_label, show_regression = TRUE, show_correlation = TRUE,
+                              mode = "light", correlation_method = "pearson") {
+  palette <- plot_palette(mode)
+  state <- factor(ifelse(pair$recession %in% TRUE, "Recession", "Expansion"), levels = recession_states)
+  plot_by_period(
+    mutate(pair, period = state), x_label, y_label, "NBER recession and expansion months",
+    setNames(palette$series, recession_states),
+    show_regression, show_correlation, mode, correlation_method
+  )
+}
+
 moving_average <- function(values, months) {
   if (months > length(values)) return(rep(NA_real_, length(values)))
   as.numeric(stats::filter(values, rep(1 / months, months), sides = 1))

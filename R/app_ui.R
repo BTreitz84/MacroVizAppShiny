@@ -7,7 +7,7 @@ repository_url <- "https://github.com/BTreitz84/MacroVizAppShiny"
 
 tab_scatter <- "Scatter"
 tab_over_time <- "Over time"
-tab_by_decade <- "By decade"
+tab_by_period <- "By period"
 tab_lead_lag <- "Lead / lag"
 tab_relationships <- "Relationships"
 tab_data <- "Data"
@@ -16,6 +16,7 @@ view_dots <- "Dots"
 view_path <- "Connected path"
 group_decades <- "Decades"
 group_eras <- "Eras"
+group_recessions <- "Recession vs expansion"
 view_levels <- "Levels"
 view_standardized <- "Standardized"
 view_correlation <- "Correlation"
@@ -150,9 +151,9 @@ over_time_toolbar <- function() {
   )
 }
 
-by_decade_toolbar <- function() {
+by_period_toolbar <- function() {
   toolbar(
-    radioButtons("by_group", "Group by", choices = c(group_decades, group_eras), inline = TRUE),
+    radioButtons("by_group", "Group by", choices = c(group_decades, group_eras, group_recessions), inline = TRUE),
     checkboxInput("show_regression", "Regression line per period", value = TRUE),
     checkboxInput("show_correlation", "Correlation per period", value = TRUE),
     toolbar_when(
@@ -227,7 +228,7 @@ plot_tabs <- function(panel, catalog, build) {
     full_screen = TRUE,
     nav_panel(tab_scatter, scatter_toolbar(panel), plotOutput("scatter", height = tab_plot_height, fill = FALSE)),
     nav_panel(tab_over_time, over_time_toolbar(), plotOutput("time_series", height = tab_plot_height, fill = FALSE)),
-    nav_panel(tab_by_decade, by_decade_toolbar(), plotOutput("by_decade", height = tab_plot_height, fill = FALSE)),
+    nav_panel(tab_by_period, by_period_toolbar(), plotOutput("by_period", height = tab_plot_height, fill = FALSE)),
     nav_panel(tab_lead_lag, lead_lag_toolbar(), plotOutput("lead_lag", height = tab_plot_height, fill = FALSE)),
     nav_panel(
       tab_relationships,
