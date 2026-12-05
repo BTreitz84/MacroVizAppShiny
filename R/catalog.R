@@ -3,6 +3,7 @@ unit_labels <- c(
   level_pct = "level, %",
   level_hours = "level, hours per week",
   level_persons = "level, persons",
+  level_index = "index level",
   factor_return_pct = "monthly return, %",
   std_dev = "standard deviations",
   growth_pct = "growth, % annualized",

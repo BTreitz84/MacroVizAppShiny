@@ -27,6 +27,7 @@ stale_variable,VOL,"last observation 2022-11, 48 months before panel end"
 stale_variable,CMS,"last observation 2022-11, 48 months before panel end"
 stale_variable,LIQF,"last observation 2022-11, 48 months before panel end"
 extreme_values,Total Reserves,largest deviation is 155 times the interquartile range
+extreme_values,M1 Money Supply,largest deviation is 61 times the interquartile range
 extreme_values,BBK-Cycle Component,largest deviation is 2369 times the interquartile range
 extreme_values,BBK-Irregular Component,largest deviation is 587 times the interquartile range
 extreme_values,BBK-Lagging Subcomponent,largest deviation is 102 times the interquartile range
