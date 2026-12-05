@@ -30,7 +30,7 @@ Downloaded through the FRED API (Federal Reserve Bank of St. Louis, `\cite{fred}
 | --- | --- | --- |
 | Fama-French market, size, value, profitability, investment, risk-free | Kenneth R. French Data Library | Fama and French (2015); French Data Library |
 | Momentum | Kenneth R. French Data Library | Carhart (1997), probable |
-| Short- and long-term reversal | Kenneth R. French Data Library | Data library only; underlying papers not identified |
+| Short- and long-term reversal | Kenneth R. French Data Library | Data library only (source confirmed by you); no separate paper cited |
 | AQR market, size, momentum, quality minus junk | AQR Capital Management (Quality-Minus-Junk-Factors-Monthly) | Asness, Frazzini and Pedersen (2019) |
 | AQR HML Devil | AQR Capital Management | Asness and Frazzini (2013) |
 | AQR betting against beta | AQR Capital Management | Frazzini and Pedersen (2014) |
@@ -47,12 +47,12 @@ Event-level series from the authors' files, summed by month with zeros between a
 | Swanson FFR, forward guidance, LSAP factors | Swanson UMP.xlsx | Swanson (2021) | verified |
 | Nakamura-Steinsson policy news | ABJ-2024-monetary-policy-surprises.xlsx | Nakamura and Steinsson (2018); Acosta, Brennan and Jacobson (2024) | verified |
 | Jarocinski-Karadi monetary policy and central bank information (median) | shocks_fed_jk_t.csv | Jarocinski and Karadi (2020) | probable |
-| Jarocinski shocks u1 to u4 (basis points) | Jarocinski 2020_A.csv | Jarocinski (2024) | probable |
+| Jarocinski shocks u1 to u4 (basis points) | Jarocinski 2020_A.csv | Jarocinski (2024) | verified |
 | Bauer-Swanson MPS and orthogonalised MPS | monetary-policy-surprises-data.xlsx | Bauer and Swanson (2023) | verified |
-| Lewis fed funds, forward guidance, asset purchase, Fed information | Announcement Shocks.xlsx | Lewis (forthcoming) | verified |
-| Bu-Rogers-Wu | brw-shock-series.csv | Bu, Rogers and Wu (2021) | probable |
+| Lewis fed funds, forward guidance, asset purchase, Fed information | Announcement Shocks.xlsx | Lewis (2025) | verified |
+| Bu-Rogers-Wu | brw-shock-series.csv | Bu, Rogers and Wu (2021) | verified |
 | Boehm-Kroner non-yield | Boehm_Kroner_NonYieldShock.xlsx | Boehm and Kroner (2025) | verified |
-| RiskShift SR, LR, RS | RISKSHIFT_DATA.xls | Kroencke, Schmeling and Schrimpf (2021) | probable |
+| RiskShift SR, LR, RS | RISKSHIFT_DATA.xls | Kroencke, Schmeling and Schrimpf (2021) | verified |
 
 ## 4. Shadow rates (4 series)
 
@@ -66,27 +66,28 @@ Event-level series from the authors' files, summed by month with zeros between a
 
 | Variables | Probable origin | Status |
 | --- | --- | --- |
-| BBK cycle, irregular, lagging, leading, trend components (5) | Federal Reserve Bank of Chicago, Brave, Butters and Kelley (2019) | probable |
+| BBK cycle, irregular, lagging, leading, trend components (5) | FRED (Federal Reserve Bank of Chicago), Brave, Butters and Kelley (2019). Matching FRED series by title: BBKMCY, BBKMIR, BBKMCLA, BBKMCLE, BBKMTRD | verified (provider) |
 | MISPR market, size, MGMT, PERF, RF (5) | Stambaugh and Yuan (2017) | probable |
 | ANOMALY accrual, asset growth, composite issuance, distress, gross profitability, investment to assets, momentum, net operating assets, O-score, ROA, stock issuance (11) | Stambaugh and Yuan (2017) | probable |
-| LIQF | Pastor and Stambaugh (2003) | probable |
-| BBB yield, CCC yield | ICE BofA via FRED, exact series ids not recorded | probable |
-| Wilshire 5000 returns | Wilshire Associates via FRED, exact series id not recorded | probable |
-| VOL, CMS | not recorded anywhere in the project | unknown |
+| LIQF | Pastor and Stambaugh (2003); data file on the authors' Wharton page | verified |
+| BBB yield, CCC yield | ICE BofA via FRED. Series ids not recorded; candidates BAMLC0A4CBBBEY and BAMLH0A3HYCEY | verified (provider) |
+| Wilshire 5000 returns | Wilshire Associates via FRED. Series id not recorded and no current FRED series found | verified (provider) |
+| VOL | Low-volatility factor (your identification; Robeco glossary page defines it in words and names no dataset). Data provider not recorded | probable |
+| CMS | not recorded anywhere in the project | unknown |
 
 ## Open questions
 
-- **VOL and CMS** (legacy): I found no record of where they come from. If the original workbook or the old project notes name them, add the source in `config/source_references.csv`.
-- **Legacy series in general**: the origins above are inferred from variable names and project notes, not from the workbook, which has no documentation. The authors' pages for the mispricing, anomaly and liquidity series are the place to confirm them.
-- **Jarocinski u1 to u4**: which paper the files named "Jarocinski 2020" belong to, and what the four shocks mean, are not stated in the files. I assumed Jarocinski (2024).
-- **Bu-Rogers-Wu, Wu-Xia, RiskShift**: the files carry no readme. The attributions rest on file and series names (RiskShift on your statement).
-- **Reversal factors** (short and long term): the underlying papers are not cited because the Data Library page was not read.
-- **Citation details not confirmed**: Acosta, Brennan and Jacobson (journal article number), Jarocinski (2024) (pages), Lewis (volume, issue and year; listed as in press) and Brave, Butters and Kelley (volume). The `.bib` notes say what was and was not checked.
+- **CMS** (legacy): no record of what it is or where it comes from.
+- **VOL** (legacy): identified as the low-volatility factor, but I found no data provider or dataset. The Robeco page you gave defines the factor only in words.
+- **Legacy series in general**: the workbook has no documentation. The FRED-sourced ones (BBK components, BBB and CCC yields, Wilshire 5000) rest on your statement; their FRED series ids were never recorded. The BBK components do exist on FRED today, and the BBB and CCC yields exist there for the last three years only. The mispricing and anomaly series (Stambaugh and Yuan) are inferred from their names.
+- **Jarocinski-Karadi, Bu-Rogers-Wu, Wu-Xia files**: they have no readme. The JK attribution rests on the file name; Wu-Xia on the file names and your pointer.
+- **Jarocinski (2024)**: only the volume (144) and article number (103548) are recorded; the DOI is not.
+- **Brave, Butters and Kelley (2019)**: the volume is not recorded.
 - **Software** (R packages) is not included in this compendium.
 
 ## References
 
-Acosta, M., Brennan, C. M. and Jacobson, M. M. (2024). Constructing high-frequency monetary policy surprises from SOFR futures. *Economics Letters*, 242.
+Acosta, M., Brennan, C. M. and Jacobson, M. M. (2024). Constructing high-frequency monetary policy surprises from SOFR futures. *Economics Letters*, 242, 111873. https://doi.org/10.1016/j.econlet.2024.111873
 
 AQR Capital Management. Data Sets. https://www.aqr.com/Insights/Datasets
 
@@ -98,7 +99,7 @@ Bauer, M. D. and Swanson, E. T. (2023). A reassessment of monetary policy surpri
 
 Boehm, C. E. and Kroner, T. N. (2025). Monetary policy without moving interest rates: The Fed non-yield shock. NBER Working Paper 32636 (June 2024, revised September 2025).
 
-Brave, S. A., Butters, R. A. and Kelley, D. (2019). A new "big data" index of U.S. economic activity. *Economic Perspectives*, 2019(1), Federal Reserve Bank of Chicago.
+Brave, S. A., Butters, R. A. and Kelley, D. (2019). A new "big data" index of U.S. economic activity. *Economic Perspectives*, 2019(1), Federal Reserve Bank of Chicago. https://www.chicagofed.org/publications/economic-perspectives/2019/1
 
 Bu, C., Rogers, J. and Wu, W. (2021). A unified measure of Fed monetary policy shocks. *Journal of Monetary Economics*, 118, 331-349.
 
@@ -120,7 +121,7 @@ Hou, K., Xue, C. and Zhang, L. (2015). Digesting anomalies: An investment approa
 
 Hou, K., Xue, C. and Zhang, L. The q-factors data library. http://global-q.org/factors.html
 
-Jarocinski, M. (2024). Estimating the Fed's unconventional policy shocks. *Journal of Monetary Economics*, 144.
+Jarocinski, M. (2024). Estimating the Fed's unconventional policy shocks. *Journal of Monetary Economics*, 144, article 103548.
 
 Jarocinski, M. and Karadi, P. (2020). Deconstructing monetary policy surprises: The role of information shocks. *American Economic Journal: Macroeconomics*, 12(2), 1-43.
 
@@ -132,13 +133,17 @@ Krippner, L. Shadow short rate estimates and documentation. https://www.ljkmfa.c
 
 Kroencke, T. A., Schmeling, M. and Schrimpf, A. (2021). The FOMC risk shift. *Journal of Monetary Economics*, 120, 21-39.
 
-Lewis, D. J. (forthcoming). Announcement-specific decompositions of unconventional monetary policy shocks and their effects. *Review of Economics and Statistics*.
+Lewis, D. J. (2025). Announcement-specific decompositions of unconventional monetary policy shocks and their effects. *Review of Economics and Statistics*, 107(4), 1086-1103. MIT Press.
 
 Moskowitz, T. J., Ooi, Y. H. and Pedersen, L. H. (2012). Time series momentum. *Journal of Financial Economics*, 104(2), 228-250.
 
 Nakamura, E. and Steinsson, J. (2018). High-frequency identification of monetary non-neutrality: The information effect. *Quarterly Journal of Economics*, 133(3), 1283-1330.
 
 Pastor, L. and Stambaugh, R. F. (2003). Liquidity risk and expected stock returns. *Journal of Political Economy*, 111(3), 642-685.
+
+Pastor, L. and Stambaugh, R. F. Liquidity factor data, 1962-2014. https://faculty.wharton.upenn.edu/wp-content/uploads/2015/04/liq_data_1962_2014.txt
+
+Robeco. Low volatility factor (glossary page). https://www.robeco.com/en-int/glossary/quantitative-investing/low-volatility-factor
 
 Stambaugh, R. F. and Yuan, Y. (2017). Mispricing factors. *Review of Financial Studies*, 30(4), 1270-1315.
 

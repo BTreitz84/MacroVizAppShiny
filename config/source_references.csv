@@ -3,7 +3,7 @@ fred,^(BBKMGDP|BBKMCOIX|BBKMLEIX)$,,brave2019; fred,verified (FRED API; index de
 fred,,,fred,verified (FRED API),,
 french,^(Mkt-RF|SMB|HML|RMW|CMA|RF)$,Kenneth R. French Data Library,famafrench2015; frenchlibrary,verified (file F-F_Research_Data_5_Factors_2x3),https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html,
 french,^Mom$,Kenneth R. French Data Library,carhart1997; frenchlibrary,probable (momentum factor; library cites its construction on its own page),https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html,
-french,^(ST_Rev|LT_Rev)$,Kenneth R. French Data Library,frenchlibrary,verified for the data; underlying papers not identified,https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html,Short- and long-term reversal factors. The original reversal papers are not cited here because the library page was not checked
+french,^(ST_Rev|LT_Rev)$,Kenneth R. French Data Library,frenchlibrary,verified (source confirmed by the project owner),https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html,Short- and long-term reversal factors from the Data Library. No separate paper is cited
 aqr,^(MKT|SMB|UMD|QMJ)$,AQR Capital Management,asness2019; aqrlibrary,verified (file Quality-Minus-Junk-Factors-Monthly),https://www.aqr.com/Insights/Datasets,MKT SMB and UMD are factors published in the same file as QMJ
 aqr,^HML_Devil$,AQR Capital Management,asness2013; aqrlibrary,verified (AQR data page names the paper),https://www.aqr.com/Insights/Datasets,
 aqr,^BAB$,AQR Capital Management,frazzini2014; aqrlibrary,verified (AQR data page names the paper),https://www.aqr.com/Insights/Datasets,
@@ -14,19 +14,25 @@ q_factors,,Global-q (Hou Xue Zhang),globalq,verified for the data; series defini
 shocks,^swanson_,Eric T. Swanson (published factor file),swanson2021,verified (file period and factors match the paper abstract),,
 shocks,^ns_policy_news$,Acosta-Brennan-Jacobson update of Nakamura-Steinsson,nakamura2018; acosta2024,verified (Info sheet of the data file),,
 shocks,^jk_,Jarocinski-Karadi,jarocinski2020,probable (file name shocks_fed_jk_t.csv; the file has no readme),,Median-based series
-shocks,^jarocinski24_,Marek Jarocinski,jarocinski2024,probable (files named Jarocinski 2020 A and B; the paper is not stated in the files),,Four shocks u1 to u4 whose meaning is not documented in the files
+shocks,^jarocinski24_,Marek Jarocinski,jarocinski2024,verified (attribution confirmed by the project owner),,Four shocks u1 to u4 whose meaning is not documented in the files
 shocks,^bs_,Bauer-Swanson,bauer2023,verified (Description sheet of the data file),,
-shocks,^lewis_,Daniel J. Lewis,lewis_forthcoming,verified (Readme sheet of the data file),,
-shocks,^brw_,Bu-Rogers-Wu,bu2021,probable (the file has no readme; the series is named BRW),,
+shocks,^lewis_,Daniel J. Lewis,lewis2025,verified (Readme sheet of the data file),,
+shocks,^brw_,Bu-Rogers-Wu,bu2021,verified (attribution confirmed by the project owner),,
 shocks,^boehm_kroner,Boehm-Kroner,boehm2025,verified (Readme sheet of the data file),,
-shocks,^riskshift_,Kroencke-Schmeling-Schrimpf,kroencke2021,probable (attribution given by the project owner; the file RISKSHIFT_DATA.xls has no readme),,Columns SR LR RS are not described in the file
+shocks,^riskshift_,Kroencke-Schmeling-Schrimpf,kroencke2021,verified (attribution confirmed by the project owner),,Columns SR LR RS are not described in the file
 shadow,^krippner_,Leo Krippner (LJKmfa.com),krippner2013; krippner2015; ljkmfa,verified (notes in the data file name the author and website),https://www.ljkmfa.com,Monthly average shadow short rate
 shadow,^wuxia_ssr_us$,Jing Cynthia Wu and Fan Dora Xia,wu2016,probable (file shadowrate_US.xls has no readme),,Values appear to be end-of-month
 shadow,^wuxia_ssr_ea$,Jing Cynthia Wu and Fan Dora Xia,wu2020,probable (file shadowrate_ECB.xls has no readme),,
-legacy,^BBK-,Federal Reserve Bank of Chicago (BBK),brave2019,probable (series names match the BBK index components; not verified against the workbook),,
+legacy,^BBK-Cycle Component$,Federal Reserve Bank of Chicago (BBK) via FRED,brave2019; fred,verified (provider confirmed by the project owner),https://www.chicagofed.org/publications/economic-perspectives/2019/1,Series id not recorded in the workbook. Matching FRED series by title: BBKMCY
+legacy,^BBK-Irregular Component$,Federal Reserve Bank of Chicago (BBK) via FRED,brave2019; fred,verified (provider confirmed by the project owner),https://www.chicagofed.org/publications/economic-perspectives/2019/1,Series id not recorded in the workbook. Matching FRED series by title: BBKMIR
+legacy,^BBK-Lagging Subcomponent$,Federal Reserve Bank of Chicago (BBK) via FRED,brave2019; fred,verified (provider confirmed by the project owner),https://www.chicagofed.org/publications/economic-perspectives/2019/1,Series id not recorded in the workbook. Matching FRED series by title: BBKMCLA
+legacy,^BBK-Leading Subcomponent$,Federal Reserve Bank of Chicago (BBK) via FRED,brave2019; fred,verified (provider confirmed by the project owner),https://www.chicagofed.org/publications/economic-perspectives/2019/1,Series id not recorded in the workbook. Matching FRED series by title: BBKMCLE
+legacy,^BBK-Trend Compo,Federal Reserve Bank of Chicago (BBK) via FRED,brave2019; fred,verified (provider confirmed by the project owner),https://www.chicagofed.org/publications/economic-perspectives/2019/1,Series id not recorded in the workbook. Matching FRED series by title: BBKMTRD
 legacy,^MISPR-,Robert F. Stambaugh and Yu Yuan,stambaugh2017,probable (names match the mispricing factors; not verified against the workbook),,
 legacy,^ANOMALY-,Robert F. Stambaugh and Yu Yuan,stambaugh2017,probable (the 11 anomaly names match the anomalies used in the paper; not verified),,
-legacy,^LIQF$,Lubos Pastor and Robert F. Stambaugh,pastor2003,probable (liquidity factor; not verified against the workbook),,
-legacy,^(BBB Yield|CCC-Yield)$,ICE BofA (via FRED),,probable (README of this project; exact series ids not recorded),,
-legacy,^Wilshire 5000 Returns$,Wilshire Associates (via FRED),,probable (README of this project; exact series id not recorded),,
-legacy,^(VOL|CMS)$,,,unknown,,Source of this series is not recorded anywhere in the project
+legacy,^LIQF$,Lubos Pastor and Robert F. Stambaugh,pastor2003; pastorliquidity,verified (paper and data file confirmed by the project owner),https://faculty.wharton.upenn.edu/wp-content/uploads/2015/04/liq_data_1962_2014.txt,
+legacy,^BBB Yield$,ICE BofA via FRED,fred,verified (provider confirmed by the project owner),,Series id not recorded in the workbook. Candidate FRED series: BAMLC0A4CBBBEY (effective yield)
+legacy,^CCC-Yield$,ICE BofA via FRED,fred,verified (provider confirmed by the project owner),,Series id not recorded in the workbook. Candidate FRED series: BAMLH0A3HYCEY (effective yield)
+legacy,^Wilshire 5000 Returns$,Wilshire Associates via FRED,fred,verified (provider confirmed by the project owner),,Series id not recorded in the workbook. No Wilshire 5000 series is currently found by a FRED search
+legacy,^VOL$,,robecolowvol,probable (the project owner identifies it as the low-volatility factor; the data provider is not recorded),https://www.robeco.com/en-int/glossary/quantitative-investing/low-volatility-factor,Robeco glossary page defines the factor in words only and names no dataset
+legacy,^CMS$,,,unknown,,Source of this series is not recorded anywhere in the project

@@ -73,7 +73,7 @@ source("tests/testthat.R")
 
 - Daily and weekly FRED series are averaged to months by FRED. Quarterly series are carried across the three months of their quarter.
 - `yoy_pct` variables are year-over-year percent changes computed from the raw levels. Factor returns are monthly percent returns.
-- Where a variable's source is `legacy`, the values come from the frozen workbook and stop at its end date. These are flagged as stale in `build_issues.csv`. The reasons: ICE BofA BBB and CCC yields (FRED now keeps only three years), the Wilshire 5000 (removed from FRED), the BBK subcomponents (no FRED series), and the VOL, CMS, mispricing, anomaly and LIQF series (the authors stopped publishing at the old addresses).
+- Where a variable's source is `legacy`, the values come from the frozen workbook and stop at its end date. These are flagged as stale in `build_issues.csv`. The reasons: ICE BofA BBB and CCC yields (FRED now keeps only three years), the Wilshire 5000 (removed from FRED), the BBK subcomponents (not downloaded by the update script), and the VOL, CMS, mispricing, anomaly and LIQF series (the authors stopped publishing at the old addresses).
 - Lags rely on the panel being a complete monthly sequence. The build stops if it is not.
 
 ## Data sources and terms
