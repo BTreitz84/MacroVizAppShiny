@@ -57,7 +57,7 @@ source("tests/testthat.R")
 
 ## Data sources and terms
 
-This project is for educational and entertainment purposes only. It is not investment, financial or economic advice, and nothing in it should be used to make decisions with real money. The data and the app come with no warranty of any kind. Use is non-commercial.
+This project is for educational, entertainment and informational purposes only. It is not investment, financial or economic advice, and nothing in it should be used to make decisions with real money. The data and the app come with no warranty of any kind. Use is non-commercial.
 
 | Source | What it provides | Credit |
 | --- | --- | --- |
