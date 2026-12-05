@@ -58,6 +58,19 @@ write_factors_raw <- function(downloaded, fetched_at) {
   write_with_directory(raw_data_path("factors", "factor_failures.csv"), function(p) write_csv(downloaded$failures, p))
 }
 
+read_shock_events_raw <- function() {
+  read_parquet(raw_data_path("shocks", "shock_events.parquet"))
+}
+
+write_shocks_raw <- function(events, monthly, index, validation, failures, files) {
+  write_with_directory(raw_data_path("shocks", "shock_events.parquet"), function(p) write_parquet(events, p))
+  write_with_directory(raw_data_path("shocks", "shock_monthly.parquet"), function(p) write_parquet(monthly, p))
+  write_with_directory(raw_data_path("shocks", "shock_series_index.csv"), function(p) write_csv(index, p))
+  write_with_directory(raw_data_path("shocks", "shock_validation.csv"), function(p) write_csv(validation, p))
+  write_with_directory(raw_data_path("shocks", "shock_failures.csv"), function(p) write_csv(failures, p))
+  write_with_directory(raw_data_path("shocks", "shock_source_files.csv"), function(p) write_csv(files, p))
+}
+
 append_update_meta <- function(update_meta) {
   append_parquet_rows(update_meta, raw_data_path(update_meta_file))
 }

@@ -3,7 +3,8 @@ source_names <- c(
   french = "Ken French Data Library",
   aqr = "AQR Data Library",
   q_factors = "Global-q",
-  legacy = "Frozen April 2023 workbook"
+  legacy = "Frozen April 2023 workbook",
+  shocks = "Published monetary policy shock series"
 )
 
 source_pages <- c(
@@ -16,7 +17,8 @@ frequency_notes <- c(
   monthly = "Monthly",
   daily = "Daily, averaged to months",
   weekly = "Weekly, averaged to months",
-  quarterly = "Quarterly, carried across the three months of each quarter"
+  quarterly = "Quarterly, carried across the three months of each quarter",
+  event = "FOMC events, summed within each month; zero in months without an event, within the series' own sample"
 )
 
 transform_notes <- c(
@@ -46,13 +48,14 @@ variable_facts <- function(variable, panel, catalog, issues) {
   last_seen <- max(which(seen))
   source_text <- source_names[[entry$source]]
   if (!is.na(entry$source_id)) source_text <- paste0(source_text, ", series ", entry$source_id)
+  if (entry$source == "shocks" && "note" %in% names(entry) && !is.na(entry$note)) source_text <- paste0(source_text, "; ", entry$note)
   if (!is.na(entry$legacy_name) && entry$source == "legacy") source_text <- paste0(source_text, " (", entry$legacy_name, ")")
 
   tibble(
     item = c("Group", "Unit", "Source", "Frequency", "Transform", "Coverage", "Latest value", "Spread"),
     value = c(
       entry$group,
-      paste0(unit_labels[[entry$unit]], if (!isTRUE(entry$unit_confirmed)) " (not verified)" else ""),
+      paste0(unit_labels[[entry$unit]], if (!isTRUE(entry$unit_confirmed) && entry$unit != "unknown") " (not verified)" else ""),
       source_text,
       if (is.na(entry$native_frequency)) "Monthly" else frequency_notes[[entry$native_frequency]],
       transform_notes[[entry$transform]],
