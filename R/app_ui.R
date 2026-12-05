@@ -9,11 +9,17 @@ tab_scatter <- "Scatter"
 tab_over_time <- "Over time"
 tab_by_decade <- "By decade"
 tab_lead_lag <- "Lead / lag"
+tab_relationships <- "Relationships"
 tab_data <- "Data"
 
 view_levels <- "Levels"
 view_standardized <- "Standardized"
 view_correlation <- "Correlation over time"
+view_heatmap <- "Heatmap"
+view_ranking <- "What moves with X"
+ranking_at_zero <- "zero"
+ranking_at_best <- "best"
+relationship_plot_height <- "calc(max(480px, 66vh))"
 
 on_tab <- function(tab) {
   paste0("input.tabs == '", tab, "'")
@@ -106,6 +112,35 @@ lead_lag_controls <- function() {
   )
 }
 
+relationship_controls <- function(catalog) {
+  groups <- names(grouped_choices(catalog))
+
+  tagList(
+    conditionalPanel(
+      condition = on_tab(tab_relationships),
+      radioButtons("relationship_view", "View", choices = c(view_heatmap, view_ranking)),
+      helpText("The lag sliders are not used on this tab.")
+    ),
+    conditionalPanel(
+      condition = paste0(on_tab(tab_relationships), " && input.relationship_view == '", view_heatmap, "'"),
+      selectInput("heatmap_group", "Fill from a group", choices = c("Choose a group" = "", groups)),
+      selectizeInput(
+        "heatmap_vars", paste0("Variables (up to ", max_heatmap_variables, ")"),
+        choices = grouped_choices(catalog), selected = default_heatmap_variables, multiple = TRUE,
+        options = list(maxItems = max_heatmap_variables, plugins = list("remove_button"))
+      )
+    ),
+    conditionalPanel(
+      condition = paste0(on_tab(tab_relationships), " && input.relationship_view == '", view_ranking, "'"),
+      radioButtons(
+        "ranking_lag", "Compare at",
+        choices = c("The same month" = ranking_at_zero, "Each variable's best lead or lag" = ranking_at_best)
+      ),
+      helpText("Ranks all other variables against the X variable. Click a row to open it on the Scatter tab.")
+    )
+  )
+}
+
 share_and_export_controls <- function() {
   tagList(
     tags$hr(),
@@ -149,6 +184,21 @@ plot_tabs <- function(build) {
     nav_panel(tab_over_time, plotOutput("time_series", height = "100%")),
     nav_panel(tab_by_decade, plotOutput("by_decade", height = "100%")),
     nav_panel(tab_lead_lag, plotOutput("lead_lag", height = "100%")),
+    nav_panel(
+      tab_relationships,
+      conditionalPanel(
+        condition = paste0("input.relationship_view == '", view_heatmap, "'"),
+        plotOutput("heatmap", height = relationship_plot_height)
+      ),
+      conditionalPanel(
+        condition = paste0("input.relationship_view == '", view_ranking, "'"),
+        layout_columns(
+          col_widths = breakpoints(sm = 12, lg = c(7, 5)),
+          plotOutput("ranking_plot", height = relationship_plot_height),
+          div(style = paste0("max-height: ", relationship_plot_height, "; overflow-y: auto;"), reactableOutput("ranking_table"))
+        )
+      )
+    ),
     nav_panel(tab_data, reactableOutput("overview")),
     footer = card_footer(
       class = "text-muted small",
@@ -176,6 +226,7 @@ app_ui <- function(panel, catalog, build) {
         time_series_controls(),
         decade_controls(),
         lead_lag_controls(),
+        relationship_controls(catalog),
         share_and_export_controls()
       ),
       useBusyIndicators(),

@@ -15,7 +15,7 @@ app_server <- function(panel, catalog) {
   overview <- data_overview(panel, catalog)
 
   function(input, output, session) {
-    setBookmarkExclude(c("color_mode", "swap_vars", "download_png", "download_csv"))
+    setBookmarkExclude(c("color_mode", "swap_vars", "download_png", "download_csv", "heatmap_group", "ranking_pick"))
 
     pair <- reactive({
       prepare_pair(
@@ -33,6 +33,18 @@ app_server <- function(panel, catalog) {
       lag_scan(
         panel, input$x_var, input$y_var,
         start = input$date_range[1], end = input$date_range[2], method = input$correlation_method
+      )
+    })
+
+    heatmap_data <- reactive({
+      validate(need(length(input$heatmap_vars) >= 2, "Pick at least two variables."))
+      correlation_matrix(panel, input$heatmap_vars, input$date_range[1], input$date_range[2], input$correlation_method)
+    })
+
+    ranking_data <- reactive({
+      rank_relationships(
+        panel, catalog, input$x_var, input$date_range[1], input$date_range[2],
+        method = input$correlation_method, best_lag = identical(input$ranking_lag, ranking_at_best)
       )
     })
 
@@ -146,13 +158,32 @@ app_server <- function(panel, catalog) {
       plot_lag_scan(scan, input$x_var, input$y_var, mode = mode, correlation_method = input$correlation_method)
     }
 
+    heatmap_chart <- function(mode) {
+      plot_correlation_heatmap(heatmap_data(), mode = mode, correlation_method = input$correlation_method)
+    }
+
+    ranking_chart <- function(mode) {
+      ranking <- ranking_data()
+      validate(need(nrow(ranking) > 0, "No variable has enough overlapping months with this one."))
+      plot_relationship_ranking(
+        ranking, input$x_var,
+        best_lag = identical(input$ranking_lag, ranking_at_best),
+        mode = mode, correlation_method = input$correlation_method
+      )
+    }
+
+    relationships_chart <- function(mode) {
+      switch(input$relationship_view, "Heatmap" = heatmap_chart(mode), "What moves with X" = ranking_chart(mode))
+    }
+
     chart_for_tab <- function(tab, mode) {
       switch(
         tab,
         "Scatter" = scatter_chart(mode),
         "Over time" = time_series_chart(mode),
         "By decade" = by_decade_chart(mode),
-        "Lead / lag" = lead_lag_chart(mode)
+        "Lead / lag" = lead_lag_chart(mode),
+        "Relationships" = relationships_chart(mode)
       )
     }
 
@@ -167,12 +198,17 @@ app_server <- function(panel, catalog) {
           export_series(time_series_data())
         },
         "Lead / lag" = export_lag_scan(lead_lag_data()),
+        "Relationships" = if (identical(input$relationship_view, view_heatmap)) {
+          export_heatmap(heatmap_data())
+        } else {
+          export_ranking(ranking_data())
+        },
         "Data" = overview
       )
     }
 
     current_view <- function() {
-      switch(input$tabs, "Over time" = input$time_view, NULL)
+      switch(input$tabs, "Over time" = input$time_view, "Relationships" = input$relationship_view, NULL)
     }
 
     pair_summary <- reactive(summarise_pair(pair(), input$correlation_method))
@@ -187,7 +223,27 @@ app_server <- function(panel, catalog) {
     output$time_series <- renderPlot(res = plot_resolution, bg = "transparent", time_series_chart(plot_mode()))
     output$by_decade <- renderPlot(res = plot_resolution, bg = "transparent", by_decade_chart(plot_mode()))
     output$lead_lag <- renderPlot(res = plot_resolution, bg = "transparent", lead_lag_chart(plot_mode()))
+    output$heatmap <- renderPlot(res = plot_resolution, bg = "transparent", heatmap_chart(plot_mode()))
+    output$ranking_plot <- renderPlot(res = plot_resolution, bg = "transparent", ranking_chart(plot_mode()))
+    output$ranking_table <- renderReactable({
+      ranking <- ranking_data()
+      validate(need(nrow(ranking) > 0, "No variable has enough overlapping months with this one."))
+      ranking_table(ranking, best_lag = identical(input$ranking_lag, ranking_at_best))
+    })
     output$overview <- renderReactable(overview_table(overview))
+
+    observeEvent(input$heatmap_group, {
+      group_variables <- filter(catalog, group == input$heatmap_group)$label
+      updateSelectizeInput(session, "heatmap_vars", selected = head(group_variables, max_heatmap_variables))
+    }, ignoreInit = TRUE)
+
+    observeEvent(input$ranking_pick, {
+      sliders <- lag_to_sliders(input$ranking_pick$lag)
+      updateSelectInput(session, "y_var", selected = input$ranking_pick$variable)
+      updateSliderInput(session, "x_lag", value = sliders$x_lag)
+      updateSliderInput(session, "y_lag", value = sliders$y_lag)
+      nav_select("tabs", tab_scatter, session = session)
+    })
 
     observeEvent(input$swap_vars, {
       swapped <- swap_selection(input$x_var, input$y_var, input$x_lag, input$y_lag)

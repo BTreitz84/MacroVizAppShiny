@@ -18,14 +18,16 @@ plot_palettes <- list(
     muted = "#D0D4D8",
     grid = "#E6E8EB",
     recession = "#6C757D",
-    series = c("#0072B2", "#D55E00")
+    series = c("#0072B2", "#D55E00"),
+    diverging = c(low = "#2166AC", mid = "#F7F7F7", high = "#B2182B")
   ),
   dark = list(
     ink = "#E9ECEF",
     muted = "#4B5259",
     grid = "#343A40",
     recession = "#ADB5BD",
-    series = c("#56B4E9", "#E69F00")
+    series = c("#56B4E9", "#E69F00"),
+    diverging = c(low = "#4393C3", mid = "#2B3035", high = "#D6604D")
   )
 )
 

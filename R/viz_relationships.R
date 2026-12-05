@@ -1,0 +1,92 @@
+plot_correlation_heatmap <- function(correlations, mode = "light", correlation_method = "pearson") {
+  palette <- plot_palette(mode)
+  variable_count <- nlevels(correlations$variable_x)
+  show_numbers <- variable_count <= heatmap_label_limit
+
+  plot <- ggplot(correlations, aes(variable_x, variable_y, fill = r)) +
+    geom_tile(colour = palette$grid, linewidth = 0.4) +
+    scale_fill_gradient2(
+      low = palette$diverging[["low"]], mid = palette$diverging[["mid"]], high = palette$diverging[["high"]],
+      midpoint = 0, limits = c(-1, 1), na.value = palette$muted,
+      name = correlation_symbol(correlation_method),
+      guide = guide_colourbar(barwidth = unit(8, "cm"), title.position = "left")
+    ) +
+    scale_y_discrete(limits = rev(levels(correlations$variable_y))) +
+    labs(
+      title = "Correlation heatmap",
+      subtitle = "Variables ordered by similarity. Each pair uses the months both series have.",
+      caption = "grey tile = fewer than 24 overlapping months",
+      x = NULL, y = NULL
+    ) +
+    theme_macro(mode) +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1), panel.grid = element_blank())
+
+  if (show_numbers) {
+    plot <- plot +
+      geom_text(aes(label = formatC(r, format = "f", digits = 2), colour = abs(r) > 0.55), size = 3.2, na.rm = TRUE) +
+      scale_colour_manual(values = c("FALSE" = palette$ink, "TRUE" = "#FFFFFF"), guide = "none")
+  }
+
+  plot
+}
+
+plot_relationship_ranking <- function(ranking, target_label, best_lag = FALSE, mode = "light",
+                                      correlation_method = "pearson") {
+  palette <- plot_palette(mode)
+  shown <- top_relationships(ranking) |>
+    mutate(
+      label = if (best_lag) paste0(variable, " (", sprintf("%+d", lag), ")") else variable,
+      label = factor(label, levels = label),
+      direction = ifelse(r > 0, "positive", "negative")
+    )
+
+  ggplot(shown, aes(r, label, fill = direction)) +
+    geom_vline(xintercept = 0, colour = palette$recession, linewidth = 0.4) +
+    geom_col(width = 0.75) +
+    geom_text(aes(label = formatC(r, format = "f", digits = 2), hjust = ifelse(r > 0, -0.15, 1.15)),
+              size = 3.1, colour = palette$ink) +
+    scale_fill_manual(values = c(positive = palette$series[1], negative = palette$series[2]), guide = "none") +
+    scale_x_continuous(limits = c(-1.1, 1.1), breaks = seq(-1, 1, by = 0.5)) +
+    labs(
+      title = paste("What moves with", target_label),
+      subtitle = if (best_lag) {
+        paste(strwrap(paste0(
+          "Strongest correlation within ", max_scan_lag_months, " months either way. ",
+          "Brackets: months by which ", target_label, " leads (+) or lags (-) the variable."
+        ), width = 80), collapse = "
+")
+      } else {
+        "Correlation at the same month, strongest positive and negative"
+      },
+      x = correlation_symbol(correlation_method), y = NULL
+    ) +
+    theme_macro(mode) +
+    theme(panel.grid.major.y = element_blank())
+}
+
+ranking_table <- function(ranking, best_lag = FALSE) {
+  shown <- ranking |>
+    arrange(desc(abs(r))) |>
+    transmute(Variable = variable, Group = group, r = round(r, 2), Months = n, Lag = as.integer(lag))
+
+  if (!best_lag) shown <- select(shown, -Lag)
+
+  reactable(
+    shown,
+    searchable = TRUE, highlight = TRUE, striped = TRUE, compact = TRUE,
+    defaultPageSize = 15, showPageSizeOptions = TRUE, pageSizeOptions = c(15, 30, 100),
+    columns = list(
+      Variable = colDef(minWidth = 190),
+      Group = colDef(minWidth = 130),
+      r = colDef(width = 60),
+      Months = colDef(width = 80, format = colFormat(separators = TRUE))
+    ),
+    onClick = JS("function(rowInfo) {
+      if (!rowInfo || !window.Shiny) return;
+      var lag = rowInfo.row.Lag === undefined ? 0 : rowInfo.row.Lag;
+      Shiny.setInputValue('ranking_pick', {variable: rowInfo.row.Variable, lag: lag, nonce: Math.random()}, {priority: 'event'});
+    }"),
+    style = list(cursor = "pointer"),
+    theme = table_theme()
+  )
+}
