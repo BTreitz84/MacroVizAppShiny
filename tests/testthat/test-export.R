@@ -48,3 +48,15 @@ test_that("with_source_note keeps an existing caption and adds the data credit",
   expect_match(ggplot2::get_labs(with_source_note(plain))$caption, "FRED")
   expect_match(ggplot2::get_labs(with_source_note(captioned))$caption, "x = recession month\nData: FRED")
 })
+
+test_that("download_filename adds the view when one is given", {
+  expect_equal(
+    download_filename("Over time", "A", "B", "csv", view = "Correlation over time"),
+    "us-macro_over-time-correlation-over-time_a_vs_b.csv"
+  )
+})
+
+test_that("export_correlation_over_time names its columns", {
+  correlations <- tibble(date = as.Date("2000-01-01"), series = "Rolling, 60 months", n = 60, r = 0.3)
+  expect_equal(names(export_correlation_over_time(correlations)), c("date", "series", "n_months_in_window", "correlation"))
+})

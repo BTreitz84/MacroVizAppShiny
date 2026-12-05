@@ -4,11 +4,12 @@ slugify <- function(text) {
   gsub("^-|-$", "", dashed)
 }
 
-download_filename <- function(tab, x_var, y_var, extension) {
+download_filename <- function(tab, x_var, y_var, extension, view = NULL) {
   if (tab == "Data") {
     return(paste0("us-macro_variable-overview.", extension))
   }
-  paste0("us-macro_", slugify(tab), "_", slugify(x_var), "_vs_", slugify(y_var), ".", extension)
+  tab_part <- paste(c(slugify(tab), if (!is.null(view)) slugify(view)), collapse = "-")
+  paste0("us-macro_", tab_part, "_", slugify(x_var), "_vs_", slugify(y_var), ".", extension)
 }
 
 export_pair <- function(pair, x_label, y_label) {
@@ -35,4 +36,8 @@ with_source_note <- function(plot) {
   existing_caption <- ggplot2::get_labs(plot)$caption
   source_note <- paste0("Data: FRED, Ken French Data Library, AQR, Global-q. ", repository_url)
   plot + labs(caption = paste(c(existing_caption, source_note), collapse = "\n"))
+}
+
+export_correlation_over_time <- function(correlations) {
+  transmute(correlations, date, series, n_months_in_window = n, correlation = r)
 }

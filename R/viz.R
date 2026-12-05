@@ -4,13 +4,14 @@ smooth_formula <- function(method) {
   if (method == "gam") y ~ s(x, bs = "cs") else y ~ x
 }
 
-correlation_subtitle <- function(pair) {
-  overall <- correlation_overall(pair)
-  paste0("n = ", overall$n, " months, correlation r = ", formatC(overall$r, format = "f", digits = 2))
+correlation_subtitle <- function(pair, correlation_method = "pearson") {
+  overall <- correlation_overall(pair, correlation_method)
+  paste0("n = ", overall$n, " months, ", correlation_symbol(correlation_method), " = ", formatC(overall$r, format = "f", digits = 2))
 }
 
 plot_scatter <- function(pair, x_label, y_label, method = "lm", show_se = TRUE,
-                         highlight_decades = character(), mark_recessions = TRUE, mode = "light") {
+                         highlight_decades = character(), mark_recessions = TRUE, mode = "light",
+                         correlation_method = "pearson") {
   assert_decades_have_colours(highlight_decades)
   palette <- plot_palette(mode)
   highlighted <- filter(pair, decade %in% highlight_decades)
@@ -18,7 +19,7 @@ plot_scatter <- function(pair, x_label, y_label, method = "lm", show_se = TRUE,
   plot <- ggplot(pair, aes(x, y)) +
     labs(
       title = paste(y_label, "vs", x_label),
-      subtitle = correlation_subtitle(pair),
+      subtitle = correlation_subtitle(pair, correlation_method),
       x = x_label,
       y = y_label
     ) +
@@ -72,7 +73,7 @@ plot_time_series <- function(series, spells, facet_labels, show_recessions = TRU
   plot
 }
 
-plot_lag_scan <- function(scan, x_name, y_name, mode = "light") {
+plot_lag_scan <- function(scan, x_name, y_name, mode = "light", correlation_method = "pearson") {
   palette <- plot_palette(mode)
   peak <- strongest_lag(scan)
   max_lag <- max(abs(scan$lag))
@@ -88,25 +89,24 @@ plot_lag_scan <- function(scan, x_name, y_name, mode = "light") {
     labs(
       title = "Correlation by lead and lag",
       subtitle = paste0(
-        "Strongest: r = ", formatC(peak$r, format = "f", digits = 2), " when ",
+        "Strongest: ", correlation_symbol(correlation_method), " = ", formatC(peak$r, format = "f", digits = 2), " when ",
         describe_lead(peak$lag, x_name, y_name)
       ),
       x = paste0("Months (negative: ", y_name, " leads, positive: ", x_name, " leads)"),
-      y = "Correlation r"
+      y = correlation_symbol(correlation_method)
     ) +
     theme_macro(mode)
 }
 
-plot_by_decade <- function(pair, x_label, y_label, show_regression = TRUE, show_correlation = TRUE,
-                           mode = "light") {
-  assert_decades_have_colours(pair$decade)
+plot_by_period <- function(pair, x_label, y_label, period_name, colours, show_regression = TRUE,
+                           show_correlation = TRUE, mode = "light", correlation_method = "pearson") {
   palette <- plot_palette(mode)
 
   plot <- ggplot(pair, aes(x, y)) +
-    geom_point(aes(colour = decade), size = 1) +
-    facet_wrap(~ decade) +
-    scale_colour_decade() +
-    labs(title = paste(y_label, "vs", x_label, "by decade"), x = x_label, y = y_label) +
+    geom_point(aes(colour = period), size = 1) +
+    facet_wrap(~ period) +
+    scale_colour_manual(values = colours, drop = FALSE) +
+    labs(title = paste(y_label, "vs", x_label, "by", period_name), x = x_label, y = y_label) +
     guides(colour = "none") +
     theme_macro(mode) +
     theme(
@@ -118,19 +118,29 @@ plot_by_decade <- function(pair, x_label, y_label, show_regression = TRUE, show_
 
   if (show_regression) {
     enough_data <- pair |>
-      group_by(decade) |>
+      group_by(period) |>
       filter(n() >= min_obs_per_decade) |>
       ungroup()
     plot <- plot + geom_smooth(data = enough_data, method = "lm", formula = y ~ x, se = FALSE, colour = palette$ink)
   }
 
   if (show_correlation) {
-    correlations <- correlation_by_decade(pair, min_obs_per_decade) |>
-      mutate(label = ifelse(is.na(r), paste0("n = ", n, " (too few)"), paste0("r = ", formatC(r, format = "f", digits = 2))))
+    symbol <- if (correlation_method == "spearman") "rho" else "r"
+    correlations <- correlation_by_period(pair, min_obs_per_decade, correlation_method) |>
+      mutate(label = ifelse(is.na(r), paste0("n = ", n, " (too few)"), paste0(symbol, " = ", formatC(r, format = "f", digits = 2))))
     plot <- plot +
       geom_text(data = correlations, aes(x = -Inf, y = Inf, label = label),
                 hjust = -0.1, vjust = 1.5, inherit.aes = FALSE, size = 3.5, colour = palette$ink)
   }
 
   plot
+}
+
+plot_by_decade <- function(pair, x_label, y_label, show_regression = TRUE, show_correlation = TRUE,
+                           mode = "light", correlation_method = "pearson") {
+  assert_decades_have_colours(pair$decade)
+  plot_by_period(
+    mutate(pair, period = decade), x_label, y_label, "decade", decade_colours,
+    show_regression, show_correlation, mode, correlation_method
+  )
 }

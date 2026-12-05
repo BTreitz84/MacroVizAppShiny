@@ -2,7 +2,7 @@ max_scan_lag_months <- 24
 min_obs_for_scan <- 24
 
 lag_scan <- function(panel, x_var, y_var, max_lag = max_scan_lag_months,
-                     start = min(panel$date), end = max(panel$date)) {
+                     start = min(panel$date), end = max(panel$date), method = "pearson") {
   scan_one_lag <- function(lag) {
     pair <- prepare_pair(
       panel, x_var, y_var,
@@ -12,7 +12,7 @@ lag_scan <- function(panel, x_var, y_var, max_lag = max_scan_lag_months,
     tibble(
       lag = lag,
       n = nrow(pair),
-      r = if (nrow(pair) >= min_obs_for_scan) safe_correlation(pair$x, pair$y) else NA_real_
+      r = if (nrow(pair) >= min_obs_for_scan) safe_correlation(pair$x, pair$y, method) else NA_real_
     )
   }
 

@@ -1,14 +1,25 @@
-safe_correlation <- function(x, y) {
+correlation_methods <- c(
+  "Pearson (linear)" = "pearson",
+  "Spearman (rank)" = "spearman"
+)
+
+correlation_symbols <- c(pearson = "Pearson r", spearman = "Spearman rho")
+
+correlation_symbol <- function(method) {
+  unname(correlation_symbols[method])
+}
+
+safe_correlation <- function(x, y, method = "pearson") {
   if (length(x) < 3 || sd(x) == 0 || sd(y) == 0) return(NA_real_)
-  cor(x, y)
+  cor(x, y, method = method)
 }
 
-correlation_overall <- function(pair) {
-  tibble(n = nrow(pair), r = safe_correlation(pair$x, pair$y))
+correlation_overall <- function(pair, method = "pearson") {
+  tibble(n = nrow(pair), r = safe_correlation(pair$x, pair$y, method))
 }
 
-summarise_pair <- function(pair) {
-  overall <- correlation_overall(pair)
+summarise_pair <- function(pair, method = "pearson") {
+  overall <- correlation_overall(pair, method)
   has_rows <- nrow(pair) > 0
 
   tibble(
@@ -18,12 +29,12 @@ summarise_pair <- function(pair) {
   )
 }
 
-correlation_by_decade <- function(pair, min_obs = 12) {
+correlation_by_period <- function(pair, min_obs = 12, method = "pearson") {
   pair |>
-    group_by(decade) |>
+    group_by(period) |>
     summarise(
       n = n(),
-      r = if (n() >= min_obs) safe_correlation(x, y) else NA_real_,
+      r = if (n() >= min_obs) safe_correlation(x, y, method) else NA_real_,
       .groups = "drop"
     )
 }

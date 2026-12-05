@@ -11,6 +11,10 @@ tab_by_decade <- "By decade"
 tab_lead_lag <- "Lead / lag"
 tab_data <- "Data"
 
+view_levels <- "Levels"
+view_standardized <- "Standardized"
+view_correlation <- "Correlation over time"
+
 on_tab <- function(tab) {
   paste0("input.tabs == '", tab, "'")
 }
@@ -47,6 +51,13 @@ date_range_control <- function(panel) {
   )
 }
 
+correlation_method_control <- function() {
+  conditionalPanel(
+    condition = paste0("input.tabs != '", tab_data, "'"),
+    radioButtons("correlation_method", "Correlation measure", choices = correlation_methods, inline = TRUE)
+  )
+}
+
 scatter_controls <- function(panel) {
   conditionalPanel(
     condition = on_tab(tab_scatter),
@@ -58,9 +69,22 @@ scatter_controls <- function(panel) {
 }
 
 time_series_controls <- function() {
-  conditionalPanel(
-    condition = on_tab(tab_over_time),
-    checkboxInput("show_recessions", "Shade recessions", value = TRUE)
+  correlation_view <- paste0(on_tab(tab_over_time), " && input.time_view == '", view_correlation, "'")
+
+  tagList(
+    conditionalPanel(
+      condition = on_tab(tab_over_time),
+      radioButtons("time_view", "View", choices = c(view_levels, view_standardized, view_correlation)),
+      checkboxInput("show_recessions", "Shade recessions", value = TRUE)
+    ),
+    conditionalPanel(
+      condition = correlation_view,
+      checkboxInput("show_rolling", "Rolling correlation", value = TRUE),
+      sliderInput("rolling_window", "Rolling window (months)", min = 12, max = 240, value = default_rolling_window, step = 6),
+      checkboxInput("show_expanding", "Expanding correlation", value = TRUE),
+      sliderInput("expanding_start", "Expanding: first window (months)", min = 6, max = 120, value = default_expanding_start, step = 1),
+      helpText("Uses the X and Y lags chosen above.")
+    )
   )
 }
 
@@ -110,7 +134,7 @@ stat_cards <- function() {
   layout_columns(
     col_widths = breakpoints(sm = 12, md = 4),
     fill = FALSE,
-    value_box(title = "Correlation (r)", value = textOutput("stat_correlation")),
+    value_box(title = textOutput("stat_correlation_title", inline = TRUE), value = textOutput("stat_correlation")),
     value_box(title = "Months used", value = textOutput("stat_months")),
     value_box(title = "Period", value = span(class = "fs-4", textOutput("stat_period", inline = TRUE)))
   )
@@ -147,6 +171,7 @@ app_ui <- function(panel, catalog, build) {
         width = 320,
         variable_controls(catalog),
         date_range_control(panel),
+        correlation_method_control(),
         scatter_controls(panel),
         time_series_controls(),
         decade_controls(),
