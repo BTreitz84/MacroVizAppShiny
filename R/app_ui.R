@@ -26,6 +26,7 @@ anchor_y <- "Y"
 ranking_at_zero <- "zero"
 ranking_at_best <- "best"
 default_top_k <- 10
+tab_plot_height <- "calc(max(440px, 56vh))"
 relationship_plot_height <- "calc(max(520px, 66vh))"
 
 app_theme <- function() {
@@ -92,7 +93,7 @@ toolbar_when <- function(condition, ...) {
 }
 
 toolbar_slider <- function(id, label, min, max, value, step = 1) {
-  div(style = "width: 230px;", sliderInput(id, label, min = min, max = max, value = value, step = step, width = "100%"))
+  div(style = "width: 230px;", sliderInput(id, label, min = min, max = max, value = value, step = step, ticks = FALSE, width = "100%"))
 }
 
 equals_view <- function(input_id, view) {
@@ -219,11 +220,10 @@ plot_tabs <- function(panel, catalog, build) {
   navset_card_tab(
     id = "tabs",
     full_screen = TRUE,
-    height = "calc(max(560px, 76vh))",
-    nav_panel(tab_scatter, scatter_toolbar(panel), plotOutput("scatter", height = "100%")),
-    nav_panel(tab_over_time, over_time_toolbar(), plotOutput("time_series", height = "100%")),
-    nav_panel(tab_by_decade, by_decade_toolbar(), plotOutput("by_decade", height = "100%")),
-    nav_panel(tab_lead_lag, lead_lag_toolbar(), plotOutput("lead_lag", height = "100%")),
+    nav_panel(tab_scatter, scatter_toolbar(panel), plotOutput("scatter", height = tab_plot_height)),
+    nav_panel(tab_over_time, over_time_toolbar(), plotOutput("time_series", height = tab_plot_height)),
+    nav_panel(tab_by_decade, by_decade_toolbar(), plotOutput("by_decade", height = tab_plot_height)),
+    nav_panel(tab_lead_lag, lead_lag_toolbar(), plotOutput("lead_lag", height = tab_plot_height)),
     nav_panel(
       tab_relationships,
       relationships_toolbar(catalog),
