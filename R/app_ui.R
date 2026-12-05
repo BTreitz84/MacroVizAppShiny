@@ -15,6 +15,10 @@ tab_data <- "Data"
 view_levels <- "Levels"
 view_standardized <- "Standardized"
 view_correlation <- "Correlation over time"
+view_dots <- "Dots"
+view_path <- "Connected path"
+group_decades <- "Decades"
+group_eras <- "Eras"
 view_heatmap <- "Heatmap"
 view_ranking <- "What moves with X"
 ranking_at_zero <- "zero"
@@ -37,6 +41,7 @@ app_theme <- function() {
 variable_controls <- function(catalog) {
   choices <- grouped_choices(catalog)
   tagList(
+    selectInput("preset", "Famous relationships", choices = preset_choices()),
     selectInput("x_var", "X variable", choices = choices, selected = default_x_variable),
     selectInput("y_var", "Y variable", choices = choices, selected = default_y_variable),
     actionButton(
@@ -65,12 +70,26 @@ correlation_method_control <- function() {
 }
 
 scatter_controls <- function(panel) {
-  conditionalPanel(
-    condition = on_tab(tab_scatter),
-    radioButtons("method", "Fit", choices = c("lm", "loess", "gam"), inline = TRUE),
-    checkboxInput("show_se", "Show confidence band", value = TRUE),
-    checkboxInput("mark_recessions", "Mark recession months", value = TRUE),
-    selectInput("highlight_decades", "Highlight decades", choices = levels(panel$decade), multiple = TRUE)
+  dots_only <- paste0(on_tab(tab_scatter), " && input.scatter_view == '", view_dots, "'")
+  path_only <- paste0(on_tab(tab_scatter), " && input.scatter_view == '", view_path, "'")
+
+  tagList(
+    conditionalPanel(
+      condition = on_tab(tab_scatter),
+      radioButtons("scatter_view", "View", choices = c(view_dots, view_path), inline = TRUE)
+    ),
+    conditionalPanel(
+      condition = dots_only,
+      radioButtons("method", "Fit", choices = c("lm", "loess", "gam"), inline = TRUE),
+      checkboxInput("show_se", "Show confidence band", value = TRUE),
+      checkboxInput("mark_recessions", "Mark recession months", value = TRUE),
+      selectInput("highlight_decades", "Highlight decades", choices = levels(panel$decade), multiple = TRUE)
+    ),
+    conditionalPanel(
+      condition = path_only,
+      sliderInput("path_smoothing", "Path smoothing (months)", min = 1, max = 36, value = 12),
+      helpText("Joins the months in time order. Colour runs from the oldest to the newest month.")
+    )
   )
 }
 
@@ -95,10 +114,20 @@ time_series_controls <- function() {
 }
 
 decade_controls <- function() {
-  conditionalPanel(
-    condition = on_tab(tab_by_decade),
-    checkboxInput("show_regression", "Regression line per decade", value = TRUE),
-    checkboxInput("show_correlation", "Correlation per decade", value = TRUE)
+  eras_selected <- paste0(on_tab(tab_by_decade), " && input.by_group == '", group_eras, "'")
+
+  tagList(
+    conditionalPanel(
+      condition = on_tab(tab_by_decade),
+      radioButtons("by_group", "Group by", choices = c(group_decades, group_eras), inline = TRUE),
+      checkboxInput("show_regression", "Regression line per period", value = TRUE),
+      checkboxInput("show_correlation", "Correlation per period", value = TRUE)
+    ),
+    conditionalPanel(
+      condition = eras_selected,
+      textInput("era_breaks", "Era start years", value = default_era_breaks),
+      helpText(era_breaks_help)
+    )
   )
 }
 

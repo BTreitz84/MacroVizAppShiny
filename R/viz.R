@@ -144,3 +144,51 @@ plot_by_decade <- function(pair, x_label, y_label, show_regression = TRUE, show_
     show_regression, show_correlation, mode, correlation_method
   )
 }
+
+plot_by_era <- function(pair, breaks, x_label, y_label, show_regression = TRUE, show_correlation = TRUE,
+                        mode = "light", correlation_method = "pearson") {
+  plot_by_period(
+    mutate(pair, period = assign_era(date, breaks)), x_label, y_label, "era", era_colours(breaks),
+    show_regression, show_correlation, mode, correlation_method
+  )
+}
+
+moving_average <- function(values, months) {
+  if (months > length(values)) return(rep(NA_real_, length(values)))
+  as.numeric(stats::filter(values, rep(1 / months, months), sides = 1))
+}
+
+smooth_path <- function(pair, months) {
+  path <- arrange(pair, date)
+  if (months > 1) {
+    path <- path |>
+      mutate(x = moving_average(x, months), y = moving_average(y, months)) |>
+      filter(!is.na(x), !is.na(y))
+  }
+  mutate(path, year = as.integer(format(date, "%Y")) + (as.integer(format(date, "%m")) - 1) / 12)
+}
+
+plot_connected_scatter <- function(pair, x_label, y_label, smoothing = 12, mode = "light",
+                                   correlation_method = "pearson") {
+  palette <- plot_palette(mode)
+  path <- smooth_path(pair, smoothing)
+  ends <- bind_rows(slice_head(path, n = 1), slice_tail(path, n = 1)) |>
+    mutate(label = format(date, "%b %Y"))
+  smoothing_note <- if (smoothing > 1) paste0("Path: ", smoothing, "-month moving average. ") else "Path: raw monthly values. "
+
+  ggplot(path, aes(x, y)) +
+    geom_path(aes(colour = year), linewidth = 0.5) +
+    geom_point(aes(colour = year), size = 0.9) +
+    geom_point(data = ends, size = 3, colour = palette$ink) +
+    geom_text(data = ends, aes(label = label), vjust = -1, size = 3.6, fontface = "bold", colour = palette$ink) +
+    scale_colour_gradient(
+      low = palette$series[1], high = palette$series[2], name = "Year",
+      guide = guide_colourbar(barwidth = unit(8, "cm"))
+    ) +
+    labs(
+      title = paste(y_label, "vs", x_label),
+      subtitle = paste0(smoothing_note, correlation_subtitle(pair, correlation_method), " (raw months)"),
+      x = x_label, y = y_label
+    ) +
+    theme_macro(mode)
+}

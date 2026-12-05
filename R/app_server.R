@@ -15,7 +15,7 @@ app_server <- function(panel, catalog) {
   overview <- data_overview(panel, catalog)
 
   function(input, output, session) {
-    setBookmarkExclude(c("color_mode", "swap_vars", "download_png", "download_csv", "heatmap_group", "ranking_pick"))
+    setBookmarkExclude(c("color_mode", "swap_vars", "download_png", "download_csv", "heatmap_group", "ranking_pick", "preset"))
 
     pair <- reactive({
       prepare_pair(
@@ -62,7 +62,23 @@ app_server <- function(panel, catalog) {
 
     plot_mode <- reactive(if (identical(input$color_mode, "dark")) "dark" else "light")
 
-    scatter_chart <- function(mode) {
+    connected_scatter_chart <- function(mode) {
+      require_enough_pairs(pair())
+      validate(need(
+        nrow(smooth_path(pair(), input$path_smoothing)) >= min_pairs_to_plot,
+        "Not enough overlapping months for this smoothing. Lower the smoothing or widen the dates."
+      ))
+      plot_connected_scatter(
+        pair(),
+        x_label = x_axis_label(),
+        y_label = y_axis_label(),
+        smoothing = input$path_smoothing,
+        mode = mode,
+        correlation_method = input$correlation_method
+      )
+    }
+
+    dots_scatter_chart <- function(mode) {
       require_enough_pairs(pair())
       plot_scatter(
         pair(),
@@ -139,17 +155,26 @@ app_server <- function(panel, catalog) {
       )
     }
 
+    scatter_chart <- function(mode) {
+      switch(input$scatter_view, "Dots" = dots_scatter_chart(mode), "Connected path" = connected_scatter_chart(mode))
+    }
+
     by_decade_chart <- function(mode) {
       require_enough_pairs(pair())
-      plot_by_decade(
-        pair(),
-        x_label = x_axis_label(),
-        y_label = y_axis_label(),
-        show_regression = input$show_regression,
-        show_correlation = input$show_correlation,
-        mode = mode,
-        correlation_method = input$correlation_method
-      )
+
+      if (identical(input$by_group, group_eras)) {
+        breaks <- parse_era_breaks(input$era_breaks)
+        validate(need(!is.null(breaks), era_breaks_help))
+        plot_by_era(
+          pair(), breaks, x_axis_label(), y_axis_label(),
+          input$show_regression, input$show_correlation, mode, input$correlation_method
+        )
+      } else {
+        plot_by_decade(
+          pair(), x_axis_label(), y_axis_label(),
+          input$show_regression, input$show_correlation, mode, input$correlation_method
+        )
+      }
     }
 
     lead_lag_chart <- function(mode) {
@@ -208,7 +233,14 @@ app_server <- function(panel, catalog) {
     }
 
     current_view <- function() {
-      switch(input$tabs, "Over time" = input$time_view, "Relationships" = input$relationship_view, NULL)
+      switch(
+        input$tabs,
+        "Scatter" = input$scatter_view,
+        "Over time" = input$time_view,
+        "By decade" = input$by_group,
+        "Relationships" = input$relationship_view,
+        NULL
+      )
     }
 
     pair_summary <- reactive(summarise_pair(pair(), input$correlation_method))
@@ -244,6 +276,15 @@ app_server <- function(panel, catalog) {
       updateSliderInput(session, "y_lag", value = sliders$y_lag)
       nav_select("tabs", tab_scatter, session = session)
     })
+
+    observeEvent(input$preset, {
+      preset <- preset_selection(input$preset)
+      req(nrow(preset) == 1)
+      updateSelectInput(session, "x_var", selected = preset$x_var)
+      updateSelectInput(session, "y_var", selected = preset$y_var)
+      updateSliderInput(session, "x_lag", value = preset$x_lag)
+      updateSliderInput(session, "y_lag", value = preset$y_lag)
+    }, ignoreInit = TRUE)
 
     observeEvent(input$swap_vars, {
       swapped <- swap_selection(input$x_var, input$y_var, input$x_lag, input$y_lag)
