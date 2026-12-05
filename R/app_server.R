@@ -203,7 +203,7 @@ app_server <- function(panel, catalog) {
     }
 
     heatmap_chart <- function(mode) {
-      plot_correlation_heatmap(heatmap_data(), mode = mode, correlation_method = input$correlation_method)
+      plot_correlation_heatmap(heatmap_data(), mode = mode, correlation_method = input$correlation_method, anchor = anchor_variable())
     }
 
     ranking_chart <- function(mode) {

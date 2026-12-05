@@ -125,9 +125,9 @@ test_that("relationship charts and the ranking table build", {
 
 test_that("many variables turn the cell numbers off", {
   set.seed(3)
-  wide <- as_tibble(matrix(rnorm(60 * 18), ncol = 18, dimnames = list(NULL, paste0("v", 1:18))))
+  wide <- as_tibble(matrix(rnorm(60 * 24), ncol = 24, dimnames = list(NULL, paste0("v", 1:24))))
   wide$date <- seq(as.Date("2000-01-01"), by = "month", length.out = 60)
-  result <- correlation_matrix(wide, paste0("v", 1:18), min(wide$date), max(wide$date))
+  result <- correlation_matrix(wide, paste0("v", 1:24), min(wide$date), max(wide$date))
   plot <- plot_correlation_heatmap(result)
   expect_false(any(vapply(plot$layers, function(layer) inherits(layer$geom, "GeomText"), logical(1))))
 })

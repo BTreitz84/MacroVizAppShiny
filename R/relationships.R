@@ -1,5 +1,5 @@
 max_heatmap_variables <- 30
-heatmap_label_limit <- 15
+heatmap_label_limit <- 20
 min_overlap_for_matrix <- 24
 min_overlap_for_ranking <- 60
 ranking_top_n <- 15

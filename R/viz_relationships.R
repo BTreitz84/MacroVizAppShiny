@@ -1,23 +1,31 @@
-plot_correlation_heatmap <- function(correlations, mode = "light", correlation_method = "pearson") {
+plot_correlation_heatmap <- function(correlations, mode = "light", correlation_method = "pearson", anchor = NULL) {
   palette <- plot_palette(mode)
   variable_count <- nlevels(correlations$variable_x)
   show_numbers <- variable_count <= heatmap_label_limit
   legend_inside <- variable_count >= 8
   lower_triangle <- filter(correlations, as.integer(variable_x) <= as.integer(variable_y))
+  has_anchor <- !is.null(anchor) && anchor %in% levels(correlations$variable_x)
+  axis_label <- function(name) if (has_anchor) ifelse(name == anchor, paste0(name, " (anchor)"), name) else name
+  anchor_cells <- if (has_anchor) filter(lower_triangle, variable_x == anchor | variable_y == anchor) else lower_triangle[0, ]
+  subtitle <- paste0(
+    variable_count, " variables, ordered by similarity",
+    if (has_anchor) paste0("; outlined: ", anchor, " (the anchor)") else ""
+  )
 
   plot <- ggplot(lower_triangle, aes(variable_x, variable_y, fill = r)) +
     geom_tile(colour = palette$grid, linewidth = 0.4) +
+    geom_tile(data = anchor_cells, fill = NA, colour = palette$ink, linewidth = 0.7) +
     scale_fill_gradient2(
       low = palette$diverging[["low"]], mid = palette$diverging[["mid"]], high = palette$diverging[["high"]],
       midpoint = 0, limits = c(-1, 1), na.value = palette$muted,
       name = correlation_symbol(correlation_method),
       guide = guide_colourbar(barwidth = unit(0.45, "cm"), barheight = unit(4.5, "cm"), title.position = "top")
     ) +
-    scale_x_discrete(limits = levels(correlations$variable_x)) +
-    scale_y_discrete(limits = rev(levels(correlations$variable_y))) +
+    scale_x_discrete(limits = levels(correlations$variable_x), labels = axis_label) +
+    scale_y_discrete(limits = rev(levels(correlations$variable_y)), labels = axis_label) +
     labs(
       title = "Correlation heatmap",
-      subtitle = "Variables ordered by similarity",
+      subtitle = subtitle,
       caption = "Each pair uses the months both series have. Grey tile = fewer than 24 overlapping months.",
       x = NULL, y = NULL
     ) +
@@ -32,7 +40,7 @@ plot_correlation_heatmap <- function(correlations, mode = "light", correlation_m
 
   if (show_numbers) {
     plot <- plot +
-      geom_text(aes(label = formatC(r, format = "f", digits = 2), colour = abs(r) > 0.55), size = 3.2, na.rm = TRUE) +
+      geom_text(aes(label = formatC(r, format = "f", digits = 2), colour = abs(r) > 0.55), size = if (variable_count <= 12) 3.2 else 2.6, na.rm = TRUE) +
       scale_colour_manual(values = c("FALSE" = palette$ink, "TRUE" = "#FFFFFF"), guide = "none")
   }
 
