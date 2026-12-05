@@ -17,7 +17,7 @@ freshness_note <- function(build) {
   paste0("Data through ", format(build$sample_end, "%b %Y"), ", last updated ", updated, ".")
 }
 
-table_theme <- function() {
+table_theme <- function(...) {
   reactableTheme(
     color = "var(--bs-body-color)",
     backgroundColor = "transparent",
@@ -25,13 +25,16 @@ table_theme <- function() {
     stripedColor = "rgba(128, 128, 128, 0.08)",
     highlightColor = "rgba(128, 128, 128, 0.16)",
     inputStyle = list(backgroundColor = "transparent", color = "var(--bs-body-color)"),
-    searchInputStyle = list(width = "100%")
+    searchInputStyle = list(width = "100%"),
+    ...
   )
 }
 
 overview_table <- function(overview) {
   reactable(
     overview,
+    selection = "single",
+    onClick = "select",
     searchable = TRUE,
     highlight = TRUE,
     striped = TRUE,
@@ -44,6 +47,6 @@ overview_table <- function(overview) {
       Group = colDef(minWidth = 160),
       Observations = colDef(format = colFormat(separators = TRUE))
     ),
-    theme = table_theme()
+    theme = table_theme(rowSelectedStyle = list(backgroundColor = "rgba(63, 102, 214, 0.18)"))
   )
 }

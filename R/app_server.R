@@ -11,11 +11,11 @@ require_enough_pairs <- function(pair) {
   ))
 }
 
-app_server <- function(panel, catalog) {
+app_server <- function(panel, catalog, issues = read_build_issues()) {
   overview <- data_overview(panel, catalog)
 
   function(input, output, session) {
-    setBookmarkExclude(c("color_mode", "swap_vars", "download_png", "download_csv", "heatmap_group", "ranking_pick", "preset"))
+    setBookmarkExclude(c("color_mode", "swap_vars", "clear_selected_month", "scatter_hover", "scatter_click", "detail_use_x", "detail_use_y", "download_png", "download_csv", "heatmap_group", "ranking_pick", "preset"))
 
     control_variable <- reactive({
       control <- input$control_var
@@ -30,6 +30,16 @@ app_server <- function(panel, catalog) {
         start = input$date_range[1], end = input$date_range[2], control = control_variable()
       )
     })
+
+    selected_month <- reactiveVal(NULL)
+
+    scatter_points <- reactive({
+      if (identical(input$scatter_view, view_path)) smooth_path(pair(), input$path_smoothing) else pair()
+    })
+
+    nearest_scatter_point <- function(event) {
+      nearPoints(scatter_points(), event, xvar = "x", yvar = "y", threshold = scatter_pick_distance, maxpoints = 1)
+    }
 
     time_series_data <- reactive({
       variables <- unique(c(input$x_var, input$y_var))
@@ -101,7 +111,8 @@ app_server <- function(panel, catalog) {
         y_label = y_axis_label(),
         smoothing = input$path_smoothing,
         mode = mode,
-        correlation_method = input$correlation_method
+        correlation_method = input$correlation_method,
+        selected_date = selected_month()
       )
     }
 
@@ -116,7 +127,8 @@ app_server <- function(panel, catalog) {
         highlight_decades = input$highlight_decades,
         mark_recessions = input$mark_recessions,
         mode = mode,
-        correlation_method = input$correlation_method
+        correlation_method = input$correlation_method,
+        selected_date = selected_month()
       )
     }
 
@@ -136,7 +148,8 @@ app_server <- function(panel, catalog) {
         spells = recession_spells_between(series$date),
         facet_labels = facet_labels,
         show_recessions = input$show_recessions,
-        mode = mode
+        mode = mode,
+        selected_date = selected_month()
       )
     }
 
@@ -151,7 +164,8 @@ app_server <- function(panel, catalog) {
         spells = recession_spells_between(series$date),
         series_labels = series_labels,
         show_recessions = input$show_recessions,
-        mode = mode
+        mode = mode,
+        selected_date = selected_month()
       )
     }
 
@@ -169,7 +183,8 @@ app_server <- function(panel, catalog) {
         y_label = y_axis_label(),
         show_recessions = input$show_recessions,
         mode = mode,
-        correlation_method = input$correlation_method
+        correlation_method = input$correlation_method,
+        selected_date = selected_month()
       )
     }
 
@@ -284,6 +299,41 @@ app_server <- function(panel, catalog) {
     output$stat_months <- renderText(pair_summary()$months)
     output$stat_period <- renderText(pair_summary()$period)
 
+    output$scatter_tooltip <- renderUI({
+      hover <- input$scatter_hover
+      req(hover)
+      point <- nearest_scatter_point(hover)
+      req(nrow(point) == 1)
+
+      lines <- point_description(
+        point, input$x_var, input$y_var, input$x_lag, input$y_lag,
+        smoothing = if (identical(input$scatter_view, view_path)) input$path_smoothing else 1
+      )
+      div(
+        class = "scatter-tooltip",
+        style = sprintf("left: %dpx; top: %dpx;", round(hover$coords_css$x) + 14, round(hover$coords_css$y) + 14),
+        tags$b(lines[1]), lapply(lines[-1], function(line) tagList(tags$br(), line))
+      )
+    })
+
+    output$selected_month_note <- renderUI({
+      if (is.null(selected_month())) {
+        "Hover over a point to see its month. Click it to mark that month on every chart."
+      } else {
+        tagList(
+          paste0("Marked month: ", format(selected_month(), "%b %Y"), ". "),
+          actionLink("clear_selected_month", "Clear")
+        )
+      }
+    })
+
+    observeEvent(input$scatter_click, {
+      point <- nearest_scatter_point(input$scatter_click)
+      selected_month(if (nrow(point) == 1) point$date else NULL)
+    })
+
+    observeEvent(input$clear_selected_month, selected_month(NULL))
+
     output$scatter <- renderPlot(res = plot_resolution, bg = "transparent", scatter_chart(plot_mode()))
     output$time_series <- renderPlot(res = plot_resolution, bg = "transparent", time_series_chart(plot_mode()))
     output$by_period <- renderPlot(res = plot_resolution, bg = "transparent", by_period_chart(plot_mode()))
@@ -296,6 +346,64 @@ app_server <- function(panel, catalog) {
       ranking_table(ranking, best_lag = identical(input$ranking_lag, ranking_at_best))
     })
     output$overview <- renderReactable(overview_table(overview))
+
+    detail_variable <- reactive({
+      selected <- getReactableState("overview", "selected")
+      req(length(selected) == 1)
+      overview$Variable[selected]
+    })
+
+    output$detail_title <- renderText({
+      selected <- getReactableState("overview", "selected")
+      if (length(selected) == 1) overview$Variable[selected] else "Variable detail"
+    })
+
+    output$detail_facts <- renderUI({
+      selected <- getReactableState("overview", "selected")
+      if (length(selected) != 1) {
+        return(div(class = "text-muted", "Click a variable in the table to see its definition, source and history."))
+      }
+      variable <- overview$Variable[selected]
+      entry <- catalog[catalog$label == variable, ]
+      facts <- variable_facts(variable, panel, catalog, issues)
+      link <- source_link(entry$source, entry$source_id)
+      problems <- variable_issues(variable, issues)
+
+      tagList(
+        tags$dl(
+          class = "row small mb-2",
+          lapply(seq_len(nrow(facts)), function(i) {
+            tagList(tags$dt(class = "col-4", facts$item[i]), tags$dd(class = "col-8 mb-1", facts$value[i]))
+          })
+        ),
+        if (!is.na(link)) div(class = "small mb-2", tags$a(href = link, target = "_blank", "Open the source page")),
+        lapply(problems, function(problem) div(class = "small text-warning-emphasis mb-1", paste("Data quality:", problem)))
+      )
+    })
+
+    output$detail_history <- renderPlot(res = plot_resolution, bg = "transparent", {
+      variable <- detail_variable()
+      plot_variable_history(panel, variable, axis_label(variable, 0, catalog), plot_mode())
+    })
+
+    output$detail_actions <- renderUI({
+      req(length(getReactableState("overview", "selected")) == 1)
+      div(
+        class = "d-flex gap-2",
+        actionButton("detail_use_x", "Use as X", class = "btn-sm btn-outline-primary"),
+        actionButton("detail_use_y", "Use as Y", class = "btn-sm btn-outline-primary")
+      )
+    })
+
+    observeEvent(input$detail_use_x, {
+      updateSelectInput(session, "x_var", selected = detail_variable())
+      nav_select("tabs", tab_scatter, session = session)
+    })
+
+    observeEvent(input$detail_use_y, {
+      updateSelectInput(session, "y_var", selected = detail_variable())
+      nav_select("tabs", tab_scatter, session = session)
+    })
 
     heatmap_filled_once <- FALSE
 

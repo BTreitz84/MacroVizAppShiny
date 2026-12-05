@@ -2,12 +2,12 @@
 
 Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 138 variables, 1920 to the latest complete month.
 
-- **Scatter:** dots with a fit, or a connected path that joins the months in time order.
+- **Scatter:** dots with a fit, or a connected path that joins the months in time order. Hover a point to see its month and values; click it to mark that month on every chart.
 - **Over time:** both series with recession shading, standardized to share one axis, or the rolling and expanding correlation.
 - **By period:** one panel per decade, per era (your own start years), or recession vs expansion.
 - **Lead / lag:** tries every lead and lag from -24 to +24 months.
 - **Relationships:** a clustered lower-triangle correlation heatmap that starts with the top k variables most correlated with the X (or Y) variable and lets you add or remove variables freely, and a ranking of every variable by how closely it moves with X (or Y), optionally at its best lead or lag.
-- **Data:** a searchable overview table.
+- **Data:** a searchable overview table. Click a variable for its source link, definition, coverage, data-quality notes and history chart.
 - **Layout:** the variables, lags, dates and correlation measure live in the sidebar; each tab's own options sit in a toolbar at the top of the tab.
 - **Everywhere:** Pearson or Spearman (rank) correlation, an optional control variable for partial correlation (Scatter, Over time, By period, Lead / lag), summary cards, famous-relationship presets, a button to swap X and Y, PNG and CSV downloads of the open view, shareable links that reopen the same view, and a light and dark mode.
 
@@ -55,7 +55,7 @@ source("tests/testthat.R")
 | `R/assemble.R` | Joins every source onto one monthly grid, fills quarterly series, applies transforms. |
 | `R/ingest.R`, `R/quality.R` | Validation and data-quality checks. |
 | `R/transform.R`, `R/partial.R`, `R/stats.R`, `R/rolling_correlation.R`, `R/lag_scan.R`, `R/relationships.R`, `R/eras.R`, `R/presets.R` | Lags and windows, correlations (full sample, rolling, expanding, matrices, rankings), eras, presets. |
-| `R/viz.R`, `R/viz_correlation.R`, `R/viz_relationships.R`, `R/plot_style.R` | Charts and colours. |
+| `R/point_info.R`, `R/variable_detail.R`, `R/viz.R`, `R/viz_correlation.R`, `R/viz_relationships.R`, `R/plot_style.R` | Charts and colours. |
 | `R/app_ui.R`, `R/app_server.R`, `app.R` | The Shiny app. Shiny sources everything in `R/` automatically. |
 
 ## How the data is built

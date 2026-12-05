@@ -11,7 +11,7 @@ correlation_subtitle <- function(pair, correlation_method = "pearson") {
 
 plot_scatter <- function(pair, x_label, y_label, method = "lm", show_se = TRUE,
                          highlight_decades = character(), mark_recessions = TRUE, mode = "light",
-                         correlation_method = "pearson") {
+                         correlation_method = "pearson", selected_date = NULL) {
   assert_decades_have_colours(highlight_decades)
   palette <- plot_palette(mode)
   highlighted <- filter(pair, decade %in% highlight_decades)
@@ -44,10 +44,10 @@ plot_scatter <- function(pair, x_label, y_label, method = "lm", show_se = TRUE,
       labs(caption = "x = recession month")
   }
 
-  plot
+  plot + selected_month_marker(pair, selected_date, palette)
 }
 
-plot_time_series <- function(series, spells, facet_labels, show_recessions = TRUE, mode = "light") {
+plot_time_series <- function(series, spells, facet_labels, show_recessions = TRUE, mode = "light", selected_date = NULL) {
   palette <- plot_palette(mode)
   series <- mutate(series, panel_title = facet_labels[variable])
 
@@ -70,7 +70,7 @@ plot_time_series <- function(series, spells, facet_labels, show_recessions = TRU
       labs(caption = "grey bands = recessions")
   }
 
-  plot
+  plot + selected_month_line(selected_date, palette, series$date)
 }
 
 plot_lag_scan <- function(scan, x_name, y_name, mode = "light", correlation_method = "pearson") {
@@ -160,7 +160,7 @@ plot_by_recession <- function(pair, x_label, y_label, show_regression = TRUE, sh
   palette <- plot_palette(mode)
   state <- factor(ifelse(pair$recession %in% TRUE, "Recession", "Expansion"), levels = recession_states)
   plot_by_period(
-    mutate(pair, period = state), x_label, y_label, "NBER recession and expansion months",
+    mutate(pair, period = state), x_label, y_label, "recession status",
     setNames(palette$series, recession_states),
     show_regression, show_correlation, mode, correlation_method
   )
@@ -182,7 +182,7 @@ smooth_path <- function(pair, months) {
 }
 
 plot_connected_scatter <- function(pair, x_label, y_label, smoothing = 12, mode = "light",
-                                   correlation_method = "pearson") {
+                                   correlation_method = "pearson", selected_date = NULL) {
   palette <- plot_palette(mode)
   path <- smooth_path(pair, smoothing)
   ends <- bind_rows(slice_head(path, n = 1), slice_tail(path, n = 1)) |>
@@ -203,5 +203,6 @@ plot_connected_scatter <- function(pair, x_label, y_label, smoothing = 12, mode 
       subtitle = paste0(smoothing_note, correlation_subtitle(pair, correlation_method), " (raw months)"),
       x = x_label, y = y_label
     ) +
-    theme_macro(mode)
+    theme_macro(mode) +
+    selected_month_marker(path, selected_date, palette)
 }

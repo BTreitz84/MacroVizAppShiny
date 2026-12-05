@@ -5,7 +5,7 @@ standardize_series <- function(series) {
     ungroup()
 }
 
-plot_standardized_series <- function(series, spells, series_labels, show_recessions = TRUE, mode = "light") {
+plot_standardized_series <- function(series, spells, series_labels, show_recessions = TRUE, mode = "light", selected_date = NULL) {
   palette <- plot_palette(mode)
   series <- mutate(series, variable = factor(variable, levels = names(series_labels)))
 
@@ -27,7 +27,7 @@ plot_standardized_series <- function(series, spells, series_labels, show_recessi
       labs(caption = "grey bands = recessions")
   }
 
-  plot
+  plot + selected_month_line(selected_date, palette, series$date)
 }
 
 wrapped_pair_title <- function(y_label, x_label) {
@@ -37,7 +37,7 @@ wrapped_pair_title <- function(y_label, x_label) {
 
 plot_correlation_over_time <- function(correlations, full_sample_r, spells, x_label, y_label,
                                        show_recessions = TRUE, mode = "light",
-                                       correlation_method = "pearson") {
+                                       correlation_method = "pearson", selected_date = NULL) {
   palette <- plot_palette(mode)
   series_names <- unique(correlations$series)
   line_colours <- setNames(palette$series[seq_along(series_names)], series_names)
@@ -75,7 +75,7 @@ Dashed line: full-sample ", correlation_symbol(correlation_method), " = ",
     caption <- paste(c(caption, "grey bands = recessions"), collapse = "; ")
   }
 
-  plot + labs(
+  plot + selected_month_line(selected_date, palette, correlations$date) + labs(
     title = "Correlation over time", subtitle = subtitle, caption = caption,
     x = NULL, y = correlation_symbol(correlation_method)
   )

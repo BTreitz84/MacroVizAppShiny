@@ -110,6 +110,28 @@ toolbar_note <- function(text) {
   div(class = "text-muted small align-self-center mb-2", text)
 }
 
+scatter_plot_with_tooltip <- function() {
+  div(
+    style = "position: relative;",
+    plotOutput(
+      "scatter", height = tab_plot_height, fill = FALSE,
+      hover = hoverOpts("scatter_hover", delay = 80, delayType = "debounce"),
+      click = clickOpts("scatter_click")
+    ),
+    uiOutput("scatter_tooltip")
+  )
+}
+
+variable_detail_card <- function() {
+  card(
+    card_header(textOutput("detail_title", inline = TRUE)),
+    uiOutput("detail_facts"),
+    plotOutput("detail_history", height = "190px", fill = FALSE),
+    uiOutput("detail_actions"),
+    fill = FALSE
+  )
+}
+
 equals_view <- function(input_id, view) {
   paste0("input.", input_id, " == '", view, "'")
 }
@@ -118,7 +140,11 @@ toolbar_styles <- function() {
   tags$head(tags$style(HTML(
     ".toolbar-contents { display: contents; }
      .toolbar-row .form-group, .toolbar-row .shiny-input-container { margin-bottom: 0.5rem; }
-     .toolbar-row .shiny-input-container:not([style*='width']) { width: auto; }"
+     .toolbar-row .shiny-input-container:not([style*='width']) { width: auto; }
+     .scatter-tooltip { position: absolute; z-index: 100; pointer-events: none; padding: 0.25rem 0.6rem;
+       font-size: 0.8rem; line-height: 1.35; white-space: nowrap; color: var(--bs-body-color);
+       background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-radius: 0.375rem;
+       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18); }"
   )))
 }
 
@@ -138,7 +164,8 @@ scatter_toolbar <- function(panel) {
       equals_view("scatter_view", view_path),
       toolbar_slider("path_smoothing", "Path smoothing (months)", 1, 36, 12),
       toolbar_note("Joins the months in time order. Colour runs from the oldest to the newest month.")
-    )
+    ),
+    uiOutput("selected_month_note", class = "w-100 text-muted small mb-2")
   )
 }
 
@@ -235,7 +262,7 @@ plot_tabs <- function(panel, catalog, build) {
   navset_card_tab(
     id = "tabs",
     full_screen = TRUE,
-    nav_panel(tab_scatter, scatter_toolbar(panel), plotOutput("scatter", height = tab_plot_height, fill = FALSE)),
+    nav_panel(tab_scatter, scatter_toolbar(panel), scatter_plot_with_tooltip()),
     nav_panel(tab_over_time, over_time_toolbar(), plotOutput("time_series", height = tab_plot_height, fill = FALSE)),
     nav_panel(tab_by_period, by_period_toolbar(), plotOutput("by_period", height = tab_plot_height, fill = FALSE)),
     nav_panel(tab_lead_lag, lead_lag_toolbar(), plotOutput("lead_lag", height = tab_plot_height, fill = FALSE)),
@@ -255,7 +282,14 @@ plot_tabs <- function(panel, catalog, build) {
         )
       )
     ),
-    nav_panel(tab_data, reactableOutput("overview")),
+    nav_panel(
+      tab_data,
+      layout_columns(
+        col_widths = breakpoints(sm = 12, lg = c(7, 5)),
+        reactableOutput("overview"),
+        variable_detail_card()
+      )
+    ),
     footer = card_footer(
       class = "text-muted small",
       freshness_note(build), " ",
