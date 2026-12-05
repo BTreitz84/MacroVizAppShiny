@@ -27,6 +27,7 @@ anchor_y <- "Y"
 ranking_at_zero <- "zero"
 ranking_at_best <- "best"
 default_top_k <- 10
+control_none <- ""
 tab_plot_height <- "calc(max(440px, 56vh))"
 relationship_plot_height <- "calc(max(520px, 66vh))"
 
@@ -50,7 +51,15 @@ variable_controls <- function(catalog) {
       icon = icon("right-left"), class = "btn-outline-secondary btn-sm w-100 mb-3"
     ),
     sliderInput("x_lag", "X lag (months)", min = 0, max = max_lag_months, value = 0),
-    sliderInput("y_lag", "Y lag (months)", min = 0, max = max_lag_months, value = 0)
+    sliderInput("y_lag", "Y lag (months)", min = 0, max = max_lag_months, value = 0),
+    conditionalPanel(
+      condition = paste0("input.tabs != '", tab_data, "' && input.tabs != '", tab_relationships, "'"),
+      selectInput(
+        "control_var", "Control for (partial correlation)",
+        choices = c(list("None" = control_none), choices), selected = control_none
+      ),
+      helpText("Removes the linear effect of this variable (same month) from both X and Y. Default: none.")
+    )
   )
 }
 
@@ -199,7 +208,7 @@ relationships_toolbar <- function(catalog) {
       ),
       toolbar_note("Ranks all other variables. Click a row to open the pair on the Scatter tab.")
     ),
-    toolbar_note("The lag sliders are not used on this tab.")
+    toolbar_note("The lag sliders and the control variable are not used on this tab.")
   )
 }
 

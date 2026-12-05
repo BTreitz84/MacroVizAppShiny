@@ -17,10 +17,17 @@ app_server <- function(panel, catalog) {
   function(input, output, session) {
     setBookmarkExclude(c("color_mode", "swap_vars", "download_png", "download_csv", "heatmap_group", "ranking_pick", "preset"))
 
+    control_variable <- reactive({
+      control <- input$control_var
+      if (is.null(control) || !nzchar(control)) return(NULL)
+      validate(need(!control %in% c(input$x_var, input$y_var), "The control variable must differ from X and Y."))
+      control
+    })
+
     pair <- reactive({
       prepare_pair(
         panel, input$x_var, input$y_var, input$x_lag, input$y_lag,
-        start = input$date_range[1], end = input$date_range[2]
+        start = input$date_range[1], end = input$date_range[2], control = control_variable()
       )
     })
 
@@ -32,7 +39,8 @@ app_server <- function(panel, catalog) {
     lead_lag_data <- reactive({
       lag_scan(
         panel, input$x_var, input$y_var,
-        start = input$date_range[1], end = input$date_range[2], method = input$correlation_method
+        start = input$date_range[1], end = input$date_range[2], method = input$correlation_method,
+        control = control_variable()
       )
     })
 
@@ -76,8 +84,8 @@ app_server <- function(panel, catalog) {
       )
     })
 
-    x_axis_label <- reactive(axis_label(input$x_var, input$x_lag, catalog))
-    y_axis_label <- reactive(axis_label(input$y_var, input$y_lag, catalog))
+    x_axis_label <- reactive(net_of_label(axis_label(input$x_var, input$x_lag, catalog), control_variable()))
+    y_axis_label <- reactive(net_of_label(axis_label(input$y_var, input$y_lag, catalog), control_variable()))
 
     plot_mode <- reactive(if (identical(input$color_mode, "dark")) "dark" else "light")
 
@@ -204,7 +212,8 @@ app_server <- function(panel, catalog) {
     lead_lag_chart <- function(mode) {
       scan <- lead_lag_data()
       validate(need(any(!is.na(scan$r)), "Not enough overlapping months to scan these variables and dates."))
-      plot_lag_scan(scan, input$x_var, input$y_var, mode = mode, correlation_method = input$correlation_method)
+      plot_lag_scan(scan, input$x_var, input$y_var, mode = mode, correlation_method = input$correlation_method) +
+        labs(caption = if (!is.null(control_variable())) paste0("Partial correlation, controlling for ", control_variable()))
     }
 
     heatmap_chart <- function(mode) {
@@ -269,7 +278,7 @@ app_server <- function(panel, catalog) {
 
     pair_summary <- reactive(summarise_pair(pair(), input$correlation_method))
 
-    output$stat_correlation_title <- renderText(correlation_symbol(input$correlation_method))
+    output$stat_correlation_title <- renderText(partial_symbol(input$correlation_method, control_variable()))
 
     output$stat_correlation <- renderText(pair_summary()$correlation)
     output$stat_months <- renderText(pair_summary()$months)
@@ -325,6 +334,7 @@ app_server <- function(panel, catalog) {
       updateSelectInput(session, "y_var", selected = preset$y_var)
       updateSliderInput(session, "x_lag", value = preset$x_lag)
       updateSliderInput(session, "y_lag", value = preset$y_lag)
+      updateSelectInput(session, "control_var", selected = control_none)
     }, ignoreInit = TRUE)
 
     observeEvent(input$swap_vars, {

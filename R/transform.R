@@ -4,16 +4,19 @@ add_decade <- function(panel) {
 }
 
 prepare_pair <- function(panel, x_var, y_var, x_lag = 0, y_lag = 0,
-                         start = min(panel$date), end = max(panel$date)) {
-  panel |>
+                         start = min(panel$date), end = max(panel$date), control = NULL) {
+  pair <- panel |>
     transmute(
       date,
       decade,
       recession,
       x = lag(.data[[x_var]], x_lag),
-      y = lag(.data[[y_var]], y_lag)
+      y = lag(.data[[y_var]], y_lag),
+      z = if (is.null(control)) 0 else .data[[control]]
     ) |>
-    filter(date >= start, date <= end, !is.na(x), !is.na(y))
+    filter(date >= start, date <= end, !is.na(x), !is.na(y), !is.na(z))
+
+  if (is.null(control)) select(pair, -z) else remove_control_effect(pair)
 }
 
 swap_selection <- function(first_var, second_var, first_lag, second_lag) {

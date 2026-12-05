@@ -9,7 +9,7 @@ Shiny app for exploring how US macro and factor series relate to each other. Mon
 - **Relationships:** a clustered lower-triangle correlation heatmap that starts with the top k variables most correlated with the X (or Y) variable and lets you add or remove variables freely, and a ranking of every variable by how closely it moves with X (or Y), optionally at its best lead or lag.
 - **Data:** a searchable overview table.
 - **Layout:** the variables, lags, dates and correlation measure live in the sidebar; each tab's own options sit in a toolbar at the top of the tab.
-- **Everywhere:** Pearson or Spearman (rank) correlation, summary cards, famous-relationship presets, a button to swap X and Y, PNG and CSV downloads of the open view, shareable links that reopen the same view, and a light and dark mode.
+- **Everywhere:** Pearson or Spearman (rank) correlation, an optional control variable for partial correlation (Scatter, Over time, By period, Lead / lag), summary cards, famous-relationship presets, a button to swap X and Y, PNG and CSV downloads of the open view, shareable links that reopen the same view, and a light and dark mode.
 
 ## Update the data, then run
 
@@ -54,7 +54,7 @@ source("tests/testthat.R")
 | `R/fetch_*.R` | FRED and factor downloads and parsers. |
 | `R/assemble.R` | Joins every source onto one monthly grid, fills quarterly series, applies transforms. |
 | `R/ingest.R`, `R/quality.R` | Validation and data-quality checks. |
-| `R/transform.R`, `R/stats.R`, `R/rolling_correlation.R`, `R/lag_scan.R`, `R/relationships.R`, `R/eras.R`, `R/presets.R` | Lags and windows, correlations (full sample, rolling, expanding, matrices, rankings), eras, presets. |
+| `R/transform.R`, `R/partial.R`, `R/stats.R`, `R/rolling_correlation.R`, `R/lag_scan.R`, `R/relationships.R`, `R/eras.R`, `R/presets.R` | Lags and windows, correlations (full sample, rolling, expanding, matrices, rankings), eras, presets. |
 | `R/viz.R`, `R/viz_correlation.R`, `R/viz_relationships.R`, `R/plot_style.R` | Charts and colours. |
 | `R/app_ui.R`, `R/app_server.R`, `app.R` | The Shiny app. Shiny sources everything in `R/` automatically. |
 

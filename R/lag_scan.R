@@ -2,12 +2,12 @@ max_scan_lag_months <- 24
 min_obs_for_scan <- 24
 
 lag_scan <- function(panel, x_var, y_var, max_lag = max_scan_lag_months,
-                     start = min(panel$date), end = max(panel$date), method = "pearson") {
+                     start = min(panel$date), end = max(panel$date), method = "pearson", control = NULL) {
   scan_one_lag <- function(lag) {
     pair <- prepare_pair(
       panel, x_var, y_var,
       x_lag = max(lag, 0), y_lag = max(-lag, 0),
-      start = start, end = end
+      start = start, end = end, control = control
     )
     tibble(
       lag = lag,
