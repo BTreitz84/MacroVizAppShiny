@@ -41,7 +41,7 @@ legacy_column <- function(legacy_workbook, legacy_name, dates) {
   align_to_dates(dates, legacy_workbook$DATE, legacy_workbook[[legacy_name]])
 }
 
-assemble_panel <- function(catalog, fred_observations, factor_returns, legacy_workbook, shock_months = NULL) {
+assemble_panel <- function(catalog, fred_observations, factor_returns, legacy_workbook, shock_months = NULL, shadow_rates = NULL) {
   last_date <- max(c(fred_observations$date, factor_returns$date))
   dates <- seq(history_start, last_date, by = "month")
 
@@ -52,6 +52,7 @@ assemble_panel <- function(catalog, fred_observations, factor_returns, legacy_wo
       fred = fred_column(fred_observations, row$source_id, row$native_frequency, row$transform, dates),
       legacy = legacy_column(legacy_workbook, row$legacy_name, dates),
       shocks = shock_column(shock_months, row$source_id, dates),
+      shadow = shadow_column(shadow_rates, row$source_id, dates),
       factor_column(factor_returns, row$source, row$source_id, dates)
     )
   })

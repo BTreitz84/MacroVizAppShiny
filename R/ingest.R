@@ -38,17 +38,18 @@ assert_catalog_is_consistent <- function(catalog) {
   invisible(catalog)
 }
 
-assert_sources_complete <- function(catalog, fred_observations, factor_returns, shock_events = NULL) {
+assert_sources_complete <- function(catalog, fred_observations, factor_returns, shock_events = NULL, shadow_rates = NULL) {
   expected <- bind_rows(
     catalog_for_source(catalog, "fred") |> transmute(source = "fred", source_id),
     catalog_for_source(catalog, c("french", "aqr", "q_factors")) |> select(source, source_id),
-    catalog_for_source(catalog, "shocks") |> select(source, source_id),
+    catalog_for_source(catalog, c("shocks", "shadow")) |> select(source, source_id),
     tibble(source = "fred", source_id = recession_series_id)
   )
   available <- bind_rows(
     distinct(fred_observations, source_id = series_id) |> mutate(source = "fred"),
     distinct(factor_returns, source, source_id),
-    if (!is.null(shock_events)) distinct(shock_events, source_id = series_id) |> mutate(source = "shocks")
+    if (!is.null(shock_events)) distinct(shock_events, source_id = series_id) |> mutate(source = "shocks"),
+    if (!is.null(shadow_rates)) distinct(shadow_rates, source_id = series_id) |> mutate(source = "shadow")
   )
   missing <- anti_join(expected, available, by = c("source", "source_id"))
 

@@ -71,6 +71,17 @@ write_shocks_raw <- function(events, monthly, index, validation, failures, files
   write_with_directory(raw_data_path("shocks", "shock_source_files.csv"), function(p) write_csv(files, p))
 }
 
+read_shadow_rates_raw <- function() {
+  read_parquet(raw_data_path("shadow_rates", "shadow_rates.parquet"))
+}
+
+write_shadow_rates_raw <- function(shadow_rates, index, failures, files) {
+  write_with_directory(raw_data_path("shadow_rates", "shadow_rates.parquet"), function(p) write_parquet(shadow_rates, p))
+  write_with_directory(raw_data_path("shadow_rates", "shadow_series_index.csv"), function(p) write_csv(index, p))
+  write_with_directory(raw_data_path("shadow_rates", "shadow_failures.csv"), function(p) write_csv(failures, p))
+  write_with_directory(raw_data_path("shadow_rates", "shadow_source_files.csv"), function(p) write_csv(files, p))
+}
+
 append_update_meta <- function(update_meta) {
   append_parquet_rows(update_meta, raw_data_path(update_meta_file))
 }

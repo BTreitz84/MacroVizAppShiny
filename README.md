@@ -1,6 +1,6 @@
 # MacroVizAppShiny
 
-Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 165 variables, 1920 to the latest complete month.
+Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 169 variables, 1920 to the latest complete month.
 
 - **Scatter:** dots with a fit, or a connected path that joins the months in time order. Hover a point to see its month and values; click it to mark that month on every chart.
 - **Over time:** both series with recession shading, standardized to share one axis, or the rolling and expanding correlation.
@@ -19,6 +19,7 @@ From the project root, in this order:
 source("update_data/update_fred.R")
 source("update_data/update_factors.R")
 source("update_data/update_shocks.R")
+source("update_data/update_shadow_rates.R")
 source("scripts/build_data.R")
 shiny::runApp()
 ```
@@ -26,6 +27,7 @@ shiny::runApp()
 - `update_fred.R` downloads every FRED series in the catalog (plus the NBER recession flag) and stops at the last complete month.
 - `update_factors.R` downloads the factor returns: Ken French, AQR and the q-factors.
 - `update_shocks.R` copies the published monetary policy shock files from the folder named in `config/shock_source_folder.txt` into `data/raw/shocks/`, reads every series listed in `config/shock_series.csv` at event level, sums it by month (zero in months without an event, only between the series' first and last event month) and compares the sums with the authors' own monthly files (`shock_validation.csv`).
+- `update_shadow_rates.R` copies the Krippner and Wu-Xia shadow rate files (the folders are listed in `config/shadow_series.csv`) into `data/raw/shadow_rates/` and reads the US and euro-area monthly series.
 - `build_data.R` turns the raw downloads into the panel the app reads.
 - The app only reads `data/processed/`. It never downloads or transforms anything.
 
@@ -45,11 +47,13 @@ source("tests/testthat.R")
 | --- | --- |
 | `config/variable_catalog.csv` | One row per variable: label, group, unit, source, source id, native frequency, transform. Add or rename a variable here. |
 | `config/shock_series.csv` | Where each shock series sits in its source file (file, sheet, date and value column). |
-| `update_data/` | The three update scripts. Drivers only. |
+| `config/shadow_series.csv` | Where each shadow rate sits in its source file (folder, file, sheet, date and value column). |
+| `update_data/` | The four update scripts. Drivers only. |
 | `scripts/build_data.R` | Driver: raw downloads to processed panel. |
 | `data/raw/fred/` | FRED observations, series info (title, units, dates) and a failures file. |
 | `data/raw/factors/` | Factor returns, series info and a failures file. |
 | `data/raw/shocks/` | Copies of the shock source files, event-level and monthly shock tables, a series index, the validation table, source file md5 sums and a failures file. |
+| `data/raw/shadow_rates/` | Copies of the shadow rate source files, the monthly series, an index, md5 sums and a failures file. |
 | `data/raw/update_meta.parquet` | One row per update run: run id, timestamp, git commit, series requested and failed, date range, runtime, warnings. |
 | `data/raw/macro_data_2023-04.xlsx` | Frozen April 2023 workbook. Source only for the 27 `legacy` variables below. |
 | `data/processed/macro_panel.parquet` | Clean monthly panel the app reads. |
@@ -60,6 +64,7 @@ source("tests/testthat.R")
 | `R/ingest.R`, `R/quality.R` | Validation and data-quality checks. |
 | `R/transform.R`, `R/partial.R`, `R/stats.R`, `R/rolling_correlation.R`, `R/lag_scan.R`, `R/relationships.R`, `R/eras.R`, `R/presets.R` | Lags and windows, correlations (full sample, rolling, expanding, matrices, rankings), eras, presets. |
 | `R/shocks.R` | Reads the shock source files, parses their dates, builds the zero-filled monthly series and checks them against the authors' monthly files. |
+| `R/shadow_rates.R` | Reads the shadow rate source files into monthly series. |
 | `R/point_info.R`, `R/variable_detail.R`, `R/viz.R`, `R/viz_correlation.R`, `R/viz_relationships.R`, `R/plot_style.R` | Charts and colours. |
 | `R/app_ui.R`, `R/app_server.R`, `app.R` | The Shiny app. Shiny sources everything in `R/` automatically. |
 

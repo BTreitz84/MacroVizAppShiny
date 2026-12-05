@@ -6,6 +6,10 @@ test_that("parse_event_dates reads every date format found in the shock files", 
   )
 })
 
+test_that("parse_event_dates reads six-digit year-month codes as the first of the month", {
+  expect_equal(parse_event_dates(c("200409", "199001", "33424")), as.Date(c("2004-09-01", "1990-01-01", "1991-07-05")))
+})
+
 test_that("parse_shock_values treats the missing markers as NA", {
   expect_equal(parse_shock_values(c("1.5", "", "NA", "N/A", "#N/A", "-2E-2")), c(1.5, NA, NA, NA, NA, -0.02))
 })

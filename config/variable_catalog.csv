@@ -164,3 +164,7 @@ Boehm-Kroner Non-Yield Shock,Monetary policy shocks,std_dev,shocks,boehm_kroner_
 RiskShift SR,Monetary policy shocks,unknown,shocks,riskshift_sr,event,none,FALSE,,Kroencke-Schmeling-Schrimpf (2021)
 RiskShift LR,Monetary policy shocks,unknown,shocks,riskshift_lr,event,none,FALSE,,Kroencke-Schmeling-Schrimpf (2021)
 RiskShift RS,Monetary policy shocks,unknown,shocks,riskshift_rs,event,none,FALSE,,Kroencke-Schmeling-Schrimpf (2021)
+Krippner Shadow Rate (US),Shadow rates,level_pct,shadow,krippner_ssr_us,monthly,none,TRUE,,Krippner shadow short rate (monthly average)
+Krippner Shadow Rate (Euro Area),Shadow rates,level_pct,shadow,krippner_ssr_ea,monthly,none,TRUE,,Krippner shadow short rate (monthly average)
+Wu-Xia Shadow Rate (US),Shadow rates,level_pct,shadow,wuxia_ssr_us,monthly,none,TRUE,,Wu-Xia shadow federal funds rate
+Wu-Xia Shadow Rate (Euro Area),Shadow rates,level_pct,shadow,wuxia_ssr_ea,monthly,none,TRUE,,Wu-Xia shadow rate for the euro area

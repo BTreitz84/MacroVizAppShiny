@@ -13,13 +13,14 @@ fred_observations <- read_fred_observations()
 factor_returns <- read_factor_returns()
 shock_events <- read_shock_events_raw()
 shock_months <- monthly_shocks(shock_events)
+shadow_rates <- read_shadow_rates_raw()
 
 panel_build <- with_warning_log({
   assert_catalog_is_consistent(catalog)
-  assert_sources_complete(catalog, fred_observations, factor_returns, shock_events)
+  assert_sources_complete(catalog, fred_observations, factor_returns, shock_events, shadow_rates)
   legacy_workbook <- read_legacy_workbook(legacy_path)
   assert_legacy_names_exist(legacy_workbook, catalog)
-  panel <- assemble_panel(catalog, fred_observations, factor_returns, legacy_workbook, shock_months)
+  panel <- assemble_panel(catalog, fred_observations, factor_returns, legacy_workbook, shock_months, shadow_rates)
   assert_monthly_dates(panel)
 })
 

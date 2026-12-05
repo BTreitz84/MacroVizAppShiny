@@ -23,8 +23,11 @@ parse_event_dates <- function(text) {
   text[text %in% shock_missing_markers] <- NA_character_
   dates <- as.Date(rep(NA_real_, length(text)))
 
-  is_serial <- !is.na(text) & grepl("^[0-9]+(\\.[0-9]+)?$", text)
+  is_serial <- !is.na(text) & grepl("^[0-9]{1,5}(\\.[0-9]+)?$", text)
   dates[is_serial] <- as.Date(as.numeric(text[is_serial]), origin = "1899-12-30")
+
+  is_year_month <- !is.na(text) & grepl("^(19|20)[0-9]{2}(0[1-9]|1[0-2])$", text)
+  dates[is_year_month] <- as.Date(paste0(text[is_year_month], "01"), format = "%Y%m%d")
 
   is_short_year <- !is.na(text) & grepl("^[0-9]{1,2}-[A-Za-z]{3}-[0-9]{2}$", text)
   dates[is_short_year] <- as.Date(text[is_short_year], format = "%d-%b-%y")
@@ -50,7 +53,7 @@ read_shock_table <- function(path, sheet, header, skip) {
   }
 }
 
-read_one_shock_series <- function(spec_row, folder) {
+read_one_dated_series <- function(spec_row, folder) {
   table <- read_shock_table(
     file.path(folder, spec_row$file),
     sheet = if (is.na(spec_row$sheet)) NULL else spec_row$sheet,
@@ -80,7 +83,7 @@ read_one_shock_series <- function(spec_row, folder) {
 
 read_shock_events <- function(spec, folder) {
   collect_fetches(spec$series_id, function(id) {
-    read_one_shock_series(spec[spec$series_id == id, ], folder)
+    read_one_dated_series(spec[spec$series_id == id, ], folder)
   })
 }
 

@@ -4,7 +4,8 @@ source_names <- c(
   aqr = "AQR Data Library",
   q_factors = "Global-q",
   legacy = "Frozen April 2023 workbook",
-  shocks = "Published monetary policy shock series"
+  shocks = "Published monetary policy shock series",
+  shadow = "Published shadow short rate estimates"
 )
 
 source_pages <- c(
@@ -48,7 +49,7 @@ variable_facts <- function(variable, panel, catalog, issues) {
   last_seen <- max(which(seen))
   source_text <- source_names[[entry$source]]
   if (!is.na(entry$source_id)) source_text <- paste0(source_text, ", series ", entry$source_id)
-  if (entry$source == "shocks" && "note" %in% names(entry) && !is.na(entry$note)) source_text <- paste0(source_text, "; ", entry$note)
+  if (entry$source %in% c("shocks", "shadow") && "note" %in% names(entry) && !is.na(entry$note)) source_text <- paste0(source_text, "; ", entry$note)
   if (!is.na(entry$legacy_name) && entry$source == "legacy") source_text <- paste0(source_text, " (", entry$legacy_name, ")")
 
   tibble(

@@ -40,6 +40,7 @@ build_metadata <- function(panel, issues, catalog, legacy_path, started_at, warn
   fred_run <- latest_update_run("fred")
   factors_run <- latest_update_run("factors")
   shocks_run <- latest_update_run("shocks")
+  shadow_run <- latest_update_run("shadow_rates")
 
   tibble(
     run_id = format(started_at, "%Y%m%d-%H%M%S"),
@@ -48,7 +49,8 @@ build_metadata <- function(panel, issues, catalog, legacy_path, started_at, warn
     fred_update_run_id = fred_run$run_id,
     factors_update_run_id = factors_run$run_id,
     shocks_update_run_id = shocks_run$run_id,
-    data_vintage = as.Date(min(fred_run$timestamp, factors_run$timestamp, shocks_run$timestamp)),
+    shadow_rates_update_run_id = shadow_run$run_id,
+    data_vintage = as.Date(min(fred_run$timestamp, factors_run$timestamp, shocks_run$timestamp, shadow_run$timestamp)),
     legacy_file = basename(legacy_path),
     legacy_md5 = unname(tools::md5sum(legacy_path)),
     sample_start = min(panel$date),
