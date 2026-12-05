@@ -1,6 +1,6 @@
 # MacroVizAppShiny
 
-Shiny app for exploring how US macro and factor series relate to each other: scatter with fit, both series over time with recession shading, and correlations by decade. Monthly data, 100 variables, 1920 to the latest complete month.
+Shiny app for exploring how US macro and factor series relate to each other: scatter with fit, both series over time with recession shading, and correlations by decade. Monthly data, 100 variables, 1920 to the latest complete month. Summary cards (correlation, months used, period), a searchable data table, and a light and dark mode.
 
 ## Update the data, then run
 

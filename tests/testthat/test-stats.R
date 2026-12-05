@@ -1,3 +1,20 @@
+test_that("summarise_pair formats the stat cards", {
+  pair <- prepare_pair(toy_panel(), "rising", "doubling")
+  summary <- summarise_pair(pair)
+
+  expect_equal(summary$correlation, "1.00")
+  expect_equal(summary$months, "6")
+  expect_equal(summary$period, "Nov 1999 to Apr 2000")
+})
+
+test_that("summarise_pair shows n/a when there is nothing to summarise", {
+  summary <- summarise_pair(prepare_pair(toy_panel(), "rising", "doubling", start = as.Date("2030-01-01")))
+
+  expect_equal(summary$correlation, "n/a")
+  expect_equal(summary$months, "0")
+  expect_equal(summary$period, "n/a")
+})
+
 test_that("safe_correlation returns known values", {
   expect_equal(safe_correlation(1:10, 2 * (1:10)), 1)
   expect_equal(safe_correlation(1:10, -(1:10)), -1)

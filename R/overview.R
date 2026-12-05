@@ -11,3 +11,30 @@ data_overview <- function(panel, catalog) {
       Last = format(last_obs, "%Y-%m")
     )
 }
+
+overview_table <- function(overview) {
+  reactable(
+    overview,
+    searchable = TRUE,
+    highlight = TRUE,
+    striped = TRUE,
+    compact = TRUE,
+    defaultPageSize = 15,
+    showPageSizeOptions = TRUE,
+    pageSizeOptions = c(15, 30, 100),
+    columns = list(
+      Variable = colDef(minWidth = 220),
+      Group = colDef(minWidth = 160),
+      Observations = colDef(format = colFormat(separators = TRUE))
+    ),
+    theme = reactableTheme(
+      color = "var(--bs-body-color)",
+      backgroundColor = "transparent",
+      borderColor = "var(--bs-border-color)",
+      stripedColor = "rgba(128, 128, 128, 0.08)",
+      highlightColor = "rgba(128, 128, 128, 0.16)",
+      inputStyle = list(backgroundColor = "transparent", color = "var(--bs-body-color)"),
+      searchInputStyle = list(width = "100%")
+    )
+  )
+}
