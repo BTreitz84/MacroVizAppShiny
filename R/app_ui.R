@@ -18,7 +18,7 @@ group_decades <- "Decades"
 group_eras <- "Eras"
 view_levels <- "Levels"
 view_standardized <- "Standardized"
-view_correlation <- "Correlation over time"
+view_correlation <- "Correlation"
 view_heatmap <- "Heatmap"
 view_ranking <- "Ranking"
 anchor_x <- "X"
@@ -85,24 +85,36 @@ share_and_export_controls <- function() {
 }
 
 toolbar <- function(...) {
-  div(class = "d-flex flex-wrap align-items-end column-gap-4 mb-2", ...)
+  div(class = "toolbar-row d-flex flex-wrap align-items-end column-gap-4", ...)
 }
 
 toolbar_when <- function(condition, ...) {
-  conditionalPanel(condition = condition, toolbar(...))
+  tagAppendAttributes(conditionalPanel(condition = condition, ...), class = "toolbar-contents")
 }
 
 toolbar_slider <- function(id, label, min, max, value, step = 1) {
-  div(style = "width: 230px;", sliderInput(id, label, min = min, max = max, value = value, step = step, ticks = FALSE, width = "100%"))
+  div(style = "width: 200px;", sliderInput(id, label, min = min, max = max, value = value, step = step, ticks = FALSE, width = "100%"))
+}
+
+toolbar_note <- function(text) {
+  div(class = "text-muted small align-self-center mb-2", text)
 }
 
 equals_view <- function(input_id, view) {
   paste0("input.", input_id, " == '", view, "'")
 }
 
+toolbar_styles <- function() {
+  tags$head(tags$style(HTML(
+    ".toolbar-contents { display: contents; }
+     .toolbar-row .form-group, .toolbar-row .shiny-input-container { margin-bottom: 0.5rem; }
+     .toolbar-row .shiny-input-container:not([style*='width']) { width: auto; }"
+  )))
+}
+
 scatter_toolbar <- function(panel) {
-  tagList(
-    toolbar(radioButtons("scatter_view", "View", choices = c(view_dots, view_path), inline = TRUE)),
+  toolbar(
+    radioButtons("scatter_view", "View", choices = c(view_dots, view_path), inline = TRUE),
     toolbar_when(
       equals_view("scatter_view", view_dots),
       radioButtons("method", "Fit", choices = c("lm", "loess", "gam"), inline = TRUE),
@@ -115,17 +127,15 @@ scatter_toolbar <- function(panel) {
     toolbar_when(
       equals_view("scatter_view", view_path),
       toolbar_slider("path_smoothing", "Path smoothing (months)", 1, 36, 12),
-      helpText("Joins the months in time order. Colour runs from the oldest to the newest month.")
+      toolbar_note("Joins the months in time order. Colour runs from the oldest to the newest month.")
     )
   )
 }
 
 over_time_toolbar <- function() {
-  tagList(
-    toolbar(
-      radioButtons("time_view", "View", choices = c(view_levels, view_standardized, view_correlation), inline = TRUE),
-      checkboxInput("show_recessions", "Shade recessions", value = TRUE)
-    ),
+  toolbar(
+    radioButtons("time_view", "View", choices = c(view_levels, view_standardized, view_correlation), inline = TRUE),
+    checkboxInput("show_recessions", "Shade recessions", value = TRUE),
     toolbar_when(
       equals_view("time_view", view_correlation),
       div(
@@ -136,28 +146,25 @@ over_time_toolbar <- function() {
         checkboxInput("show_expanding", "Expanding correlation", value = TRUE),
         toolbar_slider("expanding_start", "First window (months)", 6, 120, default_expanding_start)
       ),
-      helpText("Uses the X and Y lags chosen in the sidebar.")
     )
   )
 }
 
 by_decade_toolbar <- function() {
-  tagList(
-    toolbar(
-      radioButtons("by_group", "Group by", choices = c(group_decades, group_eras), inline = TRUE),
-      checkboxInput("show_regression", "Regression line per period", value = TRUE),
-      checkboxInput("show_correlation", "Correlation per period", value = TRUE)
-    ),
+  toolbar(
+    radioButtons("by_group", "Group by", choices = c(group_decades, group_eras), inline = TRUE),
+    checkboxInput("show_regression", "Regression line per period", value = TRUE),
+    checkboxInput("show_correlation", "Correlation per period", value = TRUE),
     toolbar_when(
       equals_view("by_group", group_eras),
       div(style = "width: 260px;", textInput("era_breaks", "Era start years", value = default_era_breaks, width = "100%")),
-      helpText(era_breaks_help)
+      toolbar_note(era_breaks_help)
     )
   )
 }
 
 lead_lag_toolbar <- function() {
-  toolbar(helpText(paste0(
+  toolbar(toolbar_note(paste0(
     "Tries every lead and lag from -", max_scan_lag_months, " to +", max_scan_lag_months,
     " months. The lag sliders are not used on this tab."
   )))
@@ -166,15 +173,12 @@ lead_lag_toolbar <- function() {
 relationships_toolbar <- function(catalog) {
   groups <- names(grouped_choices(catalog))
 
-  tagList(
-    toolbar(
-      radioButtons("relationship_view", "View", choices = c(view_heatmap, view_ranking), inline = TRUE),
-      radioButtons("anchor_side", "Compare with the", choices = c("X variable" = anchor_x, "Y variable" = anchor_y), inline = TRUE),
-      helpText("The lag sliders are not used on this tab.")
-    ),
+  toolbar(
+    radioButtons("relationship_view", "View", choices = c(view_heatmap, view_ranking), inline = TRUE),
+    radioButtons("anchor_side", "Compare with the", choices = c("X variable" = anchor_x, "Y variable" = anchor_y), inline = TRUE),
     toolbar_when(
       equals_view("relationship_view", view_heatmap),
-      toolbar_slider("heatmap_k", "Top correlated variables (k)", 3, max_heatmap_variables - 1, default_top_k),
+      toolbar_slider("heatmap_k", "Top k correlated", 3, max_heatmap_variables - 1, default_top_k),
       div(style = "width: 200px;", selectInput("heatmap_group", "Or fill from a group", choices = c("Choose a group" = "", groups), width = "100%")),
       div(
         style = "flex: 1 1 360px; min-width: 280px;",
@@ -192,8 +196,9 @@ relationships_toolbar <- function(catalog) {
         choices = c("The same month" = ranking_at_zero, "Each variable's best lead or lag" = ranking_at_best),
         inline = TRUE
       ),
-      helpText("Ranks all other variables. Click a row to open the pair on the Scatter tab.")
-    )
+      toolbar_note("Ranks all other variables. Click a row to open the pair on the Scatter tab.")
+    ),
+    toolbar_note("The lag sliders are not used on this tab.")
   )
 }
 
@@ -220,22 +225,22 @@ plot_tabs <- function(panel, catalog, build) {
   navset_card_tab(
     id = "tabs",
     full_screen = TRUE,
-    nav_panel(tab_scatter, scatter_toolbar(panel), plotOutput("scatter", height = tab_plot_height)),
-    nav_panel(tab_over_time, over_time_toolbar(), plotOutput("time_series", height = tab_plot_height)),
-    nav_panel(tab_by_decade, by_decade_toolbar(), plotOutput("by_decade", height = tab_plot_height)),
-    nav_panel(tab_lead_lag, lead_lag_toolbar(), plotOutput("lead_lag", height = tab_plot_height)),
+    nav_panel(tab_scatter, scatter_toolbar(panel), plotOutput("scatter", height = tab_plot_height, fill = FALSE)),
+    nav_panel(tab_over_time, over_time_toolbar(), plotOutput("time_series", height = tab_plot_height, fill = FALSE)),
+    nav_panel(tab_by_decade, by_decade_toolbar(), plotOutput("by_decade", height = tab_plot_height, fill = FALSE)),
+    nav_panel(tab_lead_lag, lead_lag_toolbar(), plotOutput("lead_lag", height = tab_plot_height, fill = FALSE)),
     nav_panel(
       tab_relationships,
       relationships_toolbar(catalog),
       conditionalPanel(
         condition = equals_view("relationship_view", view_heatmap),
-        plotOutput("heatmap", height = relationship_plot_height)
+        plotOutput("heatmap", height = relationship_plot_height, fill = FALSE)
       ),
       conditionalPanel(
         condition = equals_view("relationship_view", view_ranking),
         layout_columns(
-          col_widths = breakpoints(sm = 12, lg = c(7, 5)),
-          plotOutput("ranking_plot", height = relationship_plot_height),
+          col_widths = breakpoints(sm = 12, lg = c(6, 6)),
+          plotOutput("ranking_plot", height = relationship_plot_height, fill = FALSE),
           div(style = paste0("max-height: ", relationship_plot_height, "; overflow-y: auto;"), reactableOutput("ranking_table"))
         )
       )
@@ -255,6 +260,7 @@ plot_tabs <- function(panel, catalog, build) {
 app_ui <- function(panel, catalog, build) {
   function(request) {
     page_sidebar(
+      fillable = FALSE,
       title = page_title(),
       theme = app_theme(),
       window_title = app_title,
@@ -266,6 +272,7 @@ app_ui <- function(panel, catalog, build) {
         share_and_export_controls()
       ),
       useBusyIndicators(),
+      toolbar_styles(),
       stat_cards(),
       plot_tabs(panel, catalog, build)
     )

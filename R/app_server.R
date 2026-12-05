@@ -170,7 +170,7 @@ app_server <- function(panel, catalog) {
         input$time_view,
         "Levels" = levels_chart(mode),
         "Standardized" = standardized_chart(mode),
-        "Correlation over time" = correlation_over_time_chart(mode)
+        "Correlation" = correlation_over_time_chart(mode)
       )
     }
 

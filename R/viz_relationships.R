@@ -55,22 +55,24 @@ plot_relationship_ranking <- function(ranking, target_label, best_lag = FALSE, m
     geom_text(aes(label = formatC(r, format = "f", digits = 2), hjust = ifelse(r > 0, -0.15, 1.15)),
               size = 3.1, colour = palette$ink) +
     scale_fill_manual(values = c(positive = palette$series[1], negative = palette$series[2]), guide = "none") +
-    scale_x_continuous(limits = c(-1.1, 1.1), breaks = seq(-1, 1, by = 0.5)) +
+    scale_x_continuous(limits = c(-1.15, 1.3), breaks = seq(-1, 1, by = 0.5)) +
     labs(
-      title = paste("What moves with", target_label),
+      title = paste(strwrap(paste("What moves with", target_label), width = 42), collapse = "
+"),
       subtitle = if (best_lag) {
         paste(strwrap(paste0(
           "Strongest correlation within ", max_scan_lag_months, " months either way. ",
           "Brackets: months by which ", target_label, " leads (+) or lags (-) the variable."
-        ), width = 80), collapse = "
+        ), width = 55), collapse = "
 ")
       } else {
-        "Correlation at the same month, strongest positive and negative"
+        "Correlation at the same month,
+strongest positive and negative"
       },
       x = correlation_symbol(correlation_method), y = NULL
     ) +
     theme_macro(mode) +
-    theme(panel.grid.major.y = element_blank())
+    theme(panel.grid.major.y = element_blank(), plot.title.position = "plot")
 }
 
 ranking_table <- function(ranking, best_lag = FALSE) {
@@ -85,8 +87,8 @@ ranking_table <- function(ranking, best_lag = FALSE) {
     searchable = TRUE, highlight = TRUE, striped = TRUE, compact = TRUE,
     defaultPageSize = 15, showPageSizeOptions = TRUE, pageSizeOptions = c(15, 30, 100),
     columns = list(
-      Variable = colDef(minWidth = 190),
-      Group = colDef(minWidth = 130),
+      Variable = colDef(minWidth = 150),
+      Group = colDef(minWidth = 100),
       r = colDef(width = 60),
       Months = colDef(width = 80, format = colFormat(separators = TRUE))
     ),
