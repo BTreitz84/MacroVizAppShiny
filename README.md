@@ -50,6 +50,7 @@ source("tests/testthat.R")
 | `config/shadow_series.csv` | Where each shadow rate sits in its source file (folder, file, sheet, date and value column). |
 | `update_data/` | The four update scripts. Drivers only. |
 | `scripts/build_data.R` | Driver: raw downloads to processed panel. |
+| `scripts/build_source_compendium.R` | Driver: looks up the FRED provider of every series and writes `docs/data_sources.csv`. |
 | `data/raw/fred/` | FRED observations, series info (title, units, dates) and a failures file. |
 | `data/raw/factors/` | Factor returns, series info and a failures file. |
 | `data/raw/shocks/` | Copies of the shock source files, event-level and monthly shock tables, a series index, the validation table, source file md5 sums and a failures file. |
@@ -85,8 +86,11 @@ This project is for educational, entertainment and informational purposes only. 
 | Ken French Data Library | Fama-French factors, momentum, short- and long-term reversal | Kenneth R. French, Tuck School of Business at Dartmouth |
 | AQR Data Library | Market, size, HML Devil, momentum, quality, betting against beta and time-series momentum factors | AQR Capital Management |
 | Global-q | q-factors | Kewei Hou, Chen Xue and Lu Zhang |
+| Authors' shock files | 21 monetary policy shock series | Swanson, Acosta-Brennan-Jacobson, Jarocinski-Karadi, Jarocinski, Bauer-Swanson, Lewis, Bu-Rogers-Wu, Boehm-Kroner, Kroencke-Schmeling-Schrimpf |
+| Shadow rate files | Krippner and Wu-Xia shadow rates, US and euro area | Leo Krippner; Jing Cynthia Wu and Fan Dora Xia |
 | Frozen April 2023 workbook | The 27 `legacy` variables listed above | The original authors of each series |
 
+- Full attribution, one row per variable, and the bibliography are in `docs/DATA_SOURCES.md`, `docs/data_sources.csv` and `docs/references.bib`.
 - This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.
 - Some FRED series come from third parties with their own terms. Check the source listed on the series page on FRED before reusing any of them.
 - Every series belongs to its provider. This repository does not claim ownership of any data and does not grant any right to it.

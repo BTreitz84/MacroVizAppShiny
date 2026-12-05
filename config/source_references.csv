@@ -1,0 +1,32 @@
+source,key_pattern,provider,citation_keys,origin_status,url,note
+fred,^(BBKMGDP|BBKMCOIX|BBKMLEIX)$,,brave2019; fred,verified (FRED API; index defined in the cited paper),,
+fred,,,fred,verified (FRED API),,
+french,^(Mkt-RF|SMB|HML|RMW|CMA|RF)$,Kenneth R. French Data Library,famafrench2015; frenchlibrary,verified (file F-F_Research_Data_5_Factors_2x3),https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html,
+french,^Mom$,Kenneth R. French Data Library,carhart1997; frenchlibrary,probable (momentum factor; library cites its construction on its own page),https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html,
+french,^(ST_Rev|LT_Rev)$,Kenneth R. French Data Library,frenchlibrary,verified for the data; underlying papers not identified,https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html,Short- and long-term reversal factors. The original reversal papers are not cited here because the library page was not checked
+aqr,^(MKT|SMB|UMD|QMJ)$,AQR Capital Management,asness2019; aqrlibrary,verified (file Quality-Minus-Junk-Factors-Monthly),https://www.aqr.com/Insights/Datasets,MKT SMB and UMD are factors published in the same file as QMJ
+aqr,^HML_Devil$,AQR Capital Management,asness2013; aqrlibrary,verified (AQR data page names the paper),https://www.aqr.com/Insights/Datasets,
+aqr,^BAB$,AQR Capital Management,frazzini2014; aqrlibrary,verified (AQR data page names the paper),https://www.aqr.com/Insights/Datasets,
+aqr,^TSMOM$,AQR Capital Management,moskowitz2012; aqrlibrary,probable (AQR monthly TSMOM factors; the extended file is not the paper's original 1985-2009 data),https://www.aqr.com/Insights/Datasets,
+q_factors,^(R_MKT|R_ME|R_IA|R_ROE)$,Global-q (Hou Xue Zhang),hou2015; globalq,probable (q-factor model; the data page was not checked for its recommended citation),http://global-q.org/factors.html,
+q_factors,^R_EG$,Global-q (Hou Xue Zhang),hou2021; globalq,probable (expected growth factor of the q5 model),http://global-q.org/factors.html,
+q_factors,,Global-q (Hou Xue Zhang),globalq,verified for the data; series definition not checked,http://global-q.org/factors.html,R_F is the risk-free rate in the q-factors file
+shocks,^swanson_,Eric T. Swanson (published factor file),swanson2021,verified (file period and factors match the paper abstract),,
+shocks,^ns_policy_news$,Acosta-Brennan-Jacobson update of Nakamura-Steinsson,nakamura2018; acosta2024,verified (Info sheet of the data file),,
+shocks,^jk_,Jarocinski-Karadi,jarocinski2020,probable (file name shocks_fed_jk_t.csv; the file has no readme),,Median-based series
+shocks,^jarocinski24_,Marek Jarocinski,jarocinski2024,probable (files named Jarocinski 2020 A and B; the paper is not stated in the files),,Four shocks u1 to u4 whose meaning is not documented in the files
+shocks,^bs_,Bauer-Swanson,bauer2023,verified (Description sheet of the data file),,
+shocks,^lewis_,Daniel J. Lewis,lewis_forthcoming,verified (Readme sheet of the data file),,
+shocks,^brw_,Bu-Rogers-Wu,bu2021,probable (the file has no readme; the series is named BRW),,
+shocks,^boehm_kroner,Boehm-Kroner,boehm2025,verified (Readme sheet of the data file),,
+shocks,^riskshift_,Kroencke-Schmeling-Schrimpf,kroencke2021,probable (attribution given by the project owner; the file RISKSHIFT_DATA.xls has no readme),,Columns SR LR RS are not described in the file
+shadow,^krippner_,Leo Krippner (LJKmfa.com),krippner2013; krippner2015; ljkmfa,verified (notes in the data file name the author and website),https://www.ljkmfa.com,Monthly average shadow short rate
+shadow,^wuxia_ssr_us$,Jing Cynthia Wu and Fan Dora Xia,wu2016,probable (file shadowrate_US.xls has no readme),,Values appear to be end-of-month
+shadow,^wuxia_ssr_ea$,Jing Cynthia Wu and Fan Dora Xia,wu2020,probable (file shadowrate_ECB.xls has no readme),,
+legacy,^BBK-,Federal Reserve Bank of Chicago (BBK),brave2019,probable (series names match the BBK index components; not verified against the workbook),,
+legacy,^MISPR-,Robert F. Stambaugh and Yu Yuan,stambaugh2017,probable (names match the mispricing factors; not verified against the workbook),,
+legacy,^ANOMALY-,Robert F. Stambaugh and Yu Yuan,stambaugh2017,probable (the 11 anomaly names match the anomalies used in the paper; not verified),,
+legacy,^LIQF$,Lubos Pastor and Robert F. Stambaugh,pastor2003,probable (liquidity factor; not verified against the workbook),,
+legacy,^(BBB Yield|CCC-Yield)$,ICE BofA (via FRED),,probable (README of this project; exact series ids not recorded),,
+legacy,^Wilshire 5000 Returns$,Wilshire Associates (via FRED),,probable (README of this project; exact series id not recorded),,
+legacy,^(VOL|CMS)$,,,unknown,,Source of this series is not recorded anywhere in the project
