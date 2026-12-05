@@ -54,3 +54,21 @@ source("tests/testthat.R")
 - `yoy_pct` variables are year-over-year percent changes computed from the raw levels. Factor returns are monthly percent returns.
 - Where a variable's source is `legacy`, the values come from the frozen workbook and stop at its end date. These are flagged as stale in `build_issues.csv`. The reasons: ICE BofA BBB and CCC yields (FRED now keeps only three years), the Wilshire 5000 (removed from FRED), the BBK subcomponents (no FRED series), and the VOL, CMS, mispricing, anomaly and LIQF series (the authors stopped publishing at the old addresses).
 - Lags rely on the panel being a complete monthly sequence. The build stops if it is not.
+
+## Data sources and terms
+
+This project is for educational and entertainment purposes only. It is not investment, financial or economic advice, and nothing in it should be used to make decisions with real money. The data and the app come with no warranty of any kind. Use is non-commercial.
+
+| Source | What it provides | Credit |
+| --- | --- | --- |
+| FRED | Most macro and financial series, plus the NBER recession flag | Federal Reserve Bank of St. Louis |
+| Ken French Data Library | Fama-French factors, momentum, short- and long-term reversal | Kenneth R. French, Tuck School of Business at Dartmouth |
+| AQR Data Library | Market, size, HML Devil, momentum, quality, betting against beta and time-series momentum factors | AQR Capital Management |
+| Global-q | q-factors | Kewei Hou, Chen Xue and Lu Zhang |
+| Frozen April 2023 workbook | The 27 `legacy` variables listed above | The original authors of each series |
+
+- This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.
+- Some FRED series come from third parties with their own terms. Check the source listed on the series page on FRED before reusing any of them.
+- Every series belongs to its provider. This repository does not claim ownership of any data and does not grant any right to it.
+- The repository contains only the processed panel in `data/processed/`. The raw downloads and the frozen workbook are not included. Anyone running the update scripts downloads the data directly from the providers, under their terms.
+- If you are a data provider and want a series removed from the processed panel, open an issue and it will be removed.
