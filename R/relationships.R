@@ -4,12 +4,6 @@ min_overlap_for_matrix <- 24
 min_overlap_for_ranking <- 60
 ranking_top_n <- 15
 
-default_heatmap_variables <- c(
-  "Federal Funds Rate", "10yr Treasury Rate", "10yr minus 3m Spread", "Consumer Price Index",
-  "WTI Oil Price", "Gold Price", "Unemployment Rate (U-3)", "Industrial Production",
-  "M2 Money Supply", "Consumer Sentiment", "Volatility Index"
-)
-
 cluster_order <- function(correlations) {
   if (ncol(correlations) < 3) return(colnames(correlations))
   distances <- 1 - correlations
@@ -85,6 +79,19 @@ top_relationships <- function(ranking, top_n = ranking_top_n) {
     arrange(r)
 }
 
-lag_to_sliders <- function(lag) {
-  tibble(x_lag = max(lag, 0), y_lag = max(-lag, 0))
+anchored_variable_set <- function(ranking, anchor, k) {
+  closest <- ranking |>
+    arrange(desc(abs(r))) |>
+    slice_head(n = k)
+  unique(c(anchor, closest$variable))
+}
+
+lag_to_sliders <- function(lag, anchor_side = "X") {
+  anchor_lead <- max(lag, 0)
+  other_lead <- max(-lag, 0)
+  if (anchor_side == "Y") {
+    tibble(x_lag = other_lead, y_lag = anchor_lead)
+  } else {
+    tibble(x_lag = anchor_lead, y_lag = other_lead)
+  }
 }

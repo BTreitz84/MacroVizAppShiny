@@ -91,6 +91,19 @@ test_that("lag_to_sliders puts a positive lead on X and a negative one on Y", {
   expect_equal(lag_to_sliders(0), tibble(x_lag = 0, y_lag = 0))
 })
 
+test_that("lag_to_sliders swaps the roles when the anchor is Y", {
+  expect_equal(lag_to_sliders(5, "Y"), tibble(x_lag = 0, y_lag = 5))
+  expect_equal(lag_to_sliders(-4, "Y"), tibble(x_lag = 4, y_lag = 0))
+  expect_equal(lag_to_sliders(5, "X"), lag_to_sliders(5))
+})
+
+test_that("anchored_variable_set is the anchor plus the k strongest correlations of either sign", {
+  ranking <- tibble(variable = letters[1:6], r = c(0.9, 0.5, 0.1, -0.2, -0.6, -0.95), lag = 0L, n = 100, group = "g")
+  expect_equal(anchored_variable_set(ranking, "anchor", 3), c("anchor", "f", "a", "e"))
+  expect_equal(anchored_variable_set(ranking, "anchor", 100), c("anchor", "f", "a", "e", "b", "d", "c"))
+  expect_equal(anchored_variable_set(ranking[0, ], "anchor", 5), "anchor")
+})
+
 test_that("relationship charts and the ranking table build", {
   panel <- relationship_panel()
   matrix_long <- correlation_matrix(panel, c("x_series", "noise_series", "opposite_series", "y_series"), min(panel$date), max(panel$date))
@@ -124,5 +137,8 @@ test_that("heatmap and ranking exports have clear column names", {
   matrix_long <- correlation_matrix(panel, c("x_series", "y_series"), min(panel$date), max(panel$date))
   ranking <- rank_relationships(panel, relationship_catalog(), "x_series", min(panel$date), max(panel$date))
   expect_equal(names(export_heatmap(matrix_long)), c("variable_x", "variable_y", "correlation", "n_months"))
-  expect_equal(names(export_ranking(ranking)), c("variable", "group", "correlation", "n_months", "lag_months_x_leads_y"))
+  expect_equal(
+    names(export_ranking(ranking, "x_series")),
+    c("anchor", "variable", "group", "correlation", "n_months", "lag_months_anchor_leads")
+  )
 })

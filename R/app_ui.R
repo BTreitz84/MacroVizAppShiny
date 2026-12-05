@@ -12,22 +12,21 @@ tab_lead_lag <- "Lead / lag"
 tab_relationships <- "Relationships"
 tab_data <- "Data"
 
-view_levels <- "Levels"
-view_standardized <- "Standardized"
-view_correlation <- "Correlation over time"
 view_dots <- "Dots"
 view_path <- "Connected path"
 group_decades <- "Decades"
 group_eras <- "Eras"
+view_levels <- "Levels"
+view_standardized <- "Standardized"
+view_correlation <- "Correlation over time"
 view_heatmap <- "Heatmap"
-view_ranking <- "What moves with X"
+view_ranking <- "Ranking"
+anchor_x <- "X"
+anchor_y <- "Y"
 ranking_at_zero <- "zero"
 ranking_at_best <- "best"
-relationship_plot_height <- "calc(max(480px, 66vh))"
-
-on_tab <- function(tab) {
-  paste0("input.tabs == '", tab, "'")
-}
+default_top_k <- 10
+relationship_plot_height <- "calc(max(400px, 54vh))"
 
 app_theme <- function() {
   bs_theme(
@@ -69,107 +68,6 @@ correlation_method_control <- function() {
   )
 }
 
-scatter_controls <- function(panel) {
-  dots_only <- paste0(on_tab(tab_scatter), " && input.scatter_view == '", view_dots, "'")
-  path_only <- paste0(on_tab(tab_scatter), " && input.scatter_view == '", view_path, "'")
-
-  tagList(
-    conditionalPanel(
-      condition = on_tab(tab_scatter),
-      radioButtons("scatter_view", "View", choices = c(view_dots, view_path), inline = TRUE)
-    ),
-    conditionalPanel(
-      condition = dots_only,
-      radioButtons("method", "Fit", choices = c("lm", "loess", "gam"), inline = TRUE),
-      checkboxInput("show_se", "Show confidence band", value = TRUE),
-      checkboxInput("mark_recessions", "Mark recession months", value = TRUE),
-      selectInput("highlight_decades", "Highlight decades", choices = levels(panel$decade), multiple = TRUE)
-    ),
-    conditionalPanel(
-      condition = path_only,
-      sliderInput("path_smoothing", "Path smoothing (months)", min = 1, max = 36, value = 12),
-      helpText("Joins the months in time order. Colour runs from the oldest to the newest month.")
-    )
-  )
-}
-
-time_series_controls <- function() {
-  correlation_view <- paste0(on_tab(tab_over_time), " && input.time_view == '", view_correlation, "'")
-
-  tagList(
-    conditionalPanel(
-      condition = on_tab(tab_over_time),
-      radioButtons("time_view", "View", choices = c(view_levels, view_standardized, view_correlation)),
-      checkboxInput("show_recessions", "Shade recessions", value = TRUE)
-    ),
-    conditionalPanel(
-      condition = correlation_view,
-      checkboxInput("show_rolling", "Rolling correlation", value = TRUE),
-      sliderInput("rolling_window", "Rolling window (months)", min = 12, max = 240, value = default_rolling_window, step = 6),
-      checkboxInput("show_expanding", "Expanding correlation", value = TRUE),
-      sliderInput("expanding_start", "Expanding: first window (months)", min = 6, max = 120, value = default_expanding_start, step = 1),
-      helpText("Uses the X and Y lags chosen above.")
-    )
-  )
-}
-
-decade_controls <- function() {
-  eras_selected <- paste0(on_tab(tab_by_decade), " && input.by_group == '", group_eras, "'")
-
-  tagList(
-    conditionalPanel(
-      condition = on_tab(tab_by_decade),
-      radioButtons("by_group", "Group by", choices = c(group_decades, group_eras), inline = TRUE),
-      checkboxInput("show_regression", "Regression line per period", value = TRUE),
-      checkboxInput("show_correlation", "Correlation per period", value = TRUE)
-    ),
-    conditionalPanel(
-      condition = eras_selected,
-      textInput("era_breaks", "Era start years", value = default_era_breaks),
-      helpText(era_breaks_help)
-    )
-  )
-}
-
-lead_lag_controls <- function() {
-  conditionalPanel(
-    condition = on_tab(tab_lead_lag),
-    helpText(paste0(
-      "Tries every lead and lag from -", max_scan_lag_months, " to +", max_scan_lag_months,
-      " months. The lag sliders are not used on this tab."
-    ))
-  )
-}
-
-relationship_controls <- function(catalog) {
-  groups <- names(grouped_choices(catalog))
-
-  tagList(
-    conditionalPanel(
-      condition = on_tab(tab_relationships),
-      radioButtons("relationship_view", "View", choices = c(view_heatmap, view_ranking)),
-      helpText("The lag sliders are not used on this tab.")
-    ),
-    conditionalPanel(
-      condition = paste0(on_tab(tab_relationships), " && input.relationship_view == '", view_heatmap, "'"),
-      selectInput("heatmap_group", "Fill from a group", choices = c("Choose a group" = "", groups)),
-      selectizeInput(
-        "heatmap_vars", paste0("Variables (up to ", max_heatmap_variables, ")"),
-        choices = grouped_choices(catalog), selected = default_heatmap_variables, multiple = TRUE,
-        options = list(maxItems = max_heatmap_variables, plugins = list("remove_button"))
-      )
-    ),
-    conditionalPanel(
-      condition = paste0(on_tab(tab_relationships), " && input.relationship_view == '", view_ranking, "'"),
-      radioButtons(
-        "ranking_lag", "Compare at",
-        choices = c("The same month" = ranking_at_zero, "Each variable's best lead or lag" = ranking_at_best)
-      ),
-      helpText("Ranks all other variables against the X variable. Click a row to open it on the Scatter tab.")
-    )
-  )
-}
-
 share_and_export_controls <- function() {
   tagList(
     tags$hr(),
@@ -181,6 +79,119 @@ share_and_export_controls <- function() {
         downloadButton("download_png", "Chart (PNG)", class = "btn-sm w-100")
       ),
       downloadButton("download_csv", "Data (CSV)", class = "btn-sm")
+    )
+  )
+}
+
+toolbar <- function(...) {
+  div(class = "d-flex flex-wrap align-items-end column-gap-4 mb-2", ...)
+}
+
+toolbar_when <- function(condition, ...) {
+  conditionalPanel(condition = condition, toolbar(...))
+}
+
+toolbar_slider <- function(id, label, min, max, value, step = 1) {
+  div(style = "width: 230px;", sliderInput(id, label, min = min, max = max, value = value, step = step, width = "100%"))
+}
+
+equals_view <- function(input_id, view) {
+  paste0("input.", input_id, " == '", view, "'")
+}
+
+scatter_toolbar <- function(panel) {
+  tagList(
+    toolbar(radioButtons("scatter_view", "View", choices = c(view_dots, view_path), inline = TRUE)),
+    toolbar_when(
+      equals_view("scatter_view", view_dots),
+      radioButtons("method", "Fit", choices = c("lm", "loess", "gam"), inline = TRUE),
+      checkboxInput("show_se", "Confidence band", value = TRUE),
+      checkboxInput("mark_recessions", "Mark recession months", value = TRUE),
+      div(style = "width: 240px;", selectInput(
+        "highlight_decades", "Highlight decades", choices = levels(panel$decade), multiple = TRUE, width = "100%"
+      ))
+    ),
+    toolbar_when(
+      equals_view("scatter_view", view_path),
+      toolbar_slider("path_smoothing", "Path smoothing (months)", 1, 36, 12),
+      helpText("Joins the months in time order. Colour runs from the oldest to the newest month.")
+    )
+  )
+}
+
+over_time_toolbar <- function() {
+  tagList(
+    toolbar(
+      radioButtons("time_view", "View", choices = c(view_levels, view_standardized, view_correlation), inline = TRUE),
+      checkboxInput("show_recessions", "Shade recessions", value = TRUE)
+    ),
+    toolbar_when(
+      equals_view("time_view", view_correlation),
+      div(
+        checkboxInput("show_rolling", "Rolling correlation", value = TRUE),
+        toolbar_slider("rolling_window", "Window (months)", 12, 240, default_rolling_window, step = 6)
+      ),
+      div(
+        checkboxInput("show_expanding", "Expanding correlation", value = TRUE),
+        toolbar_slider("expanding_start", "First window (months)", 6, 120, default_expanding_start)
+      ),
+      helpText("Uses the X and Y lags chosen in the sidebar.")
+    )
+  )
+}
+
+by_decade_toolbar <- function() {
+  tagList(
+    toolbar(
+      radioButtons("by_group", "Group by", choices = c(group_decades, group_eras), inline = TRUE),
+      checkboxInput("show_regression", "Regression line per period", value = TRUE),
+      checkboxInput("show_correlation", "Correlation per period", value = TRUE)
+    ),
+    toolbar_when(
+      equals_view("by_group", group_eras),
+      div(style = "width: 260px;", textInput("era_breaks", "Era start years", value = default_era_breaks, width = "100%")),
+      helpText(era_breaks_help)
+    )
+  )
+}
+
+lead_lag_toolbar <- function() {
+  toolbar(helpText(paste0(
+    "Tries every lead and lag from -", max_scan_lag_months, " to +", max_scan_lag_months,
+    " months. The lag sliders are not used on this tab."
+  )))
+}
+
+relationships_toolbar <- function(catalog) {
+  groups <- names(grouped_choices(catalog))
+
+  tagList(
+    toolbar(
+      radioButtons("relationship_view", "View", choices = c(view_heatmap, view_ranking), inline = TRUE),
+      radioButtons("anchor_side", "Compare with the", choices = c("X variable" = anchor_x, "Y variable" = anchor_y), inline = TRUE),
+      helpText("The lag sliders are not used on this tab.")
+    ),
+    toolbar_when(
+      equals_view("relationship_view", view_heatmap),
+      toolbar_slider("heatmap_k", "Top correlated variables (k)", 3, max_heatmap_variables - 1, default_top_k),
+      div(style = "width: 200px;", selectInput("heatmap_group", "Or fill from a group", choices = c("Choose a group" = "", groups), width = "100%")),
+      div(
+        style = "flex: 1 1 360px; min-width: 280px;",
+        selectizeInput(
+          "heatmap_vars", paste0("Variables (up to ", max_heatmap_variables, "), add or remove freely"),
+          choices = grouped_choices(catalog), selected = NULL, multiple = TRUE, width = "100%",
+          options = list(maxItems = max_heatmap_variables, plugins = list("remove_button"))
+        )
+      )
+    ),
+    toolbar_when(
+      equals_view("relationship_view", view_ranking),
+      radioButtons(
+        "ranking_lag", "Compare at",
+        choices = c("The same month" = ranking_at_zero, "Each variable's best lead or lag" = ranking_at_best),
+        inline = TRUE
+      ),
+      helpText("Ranks all other variables. Click a row to open the pair on the Scatter tab.")
     )
   )
 }
@@ -204,23 +215,24 @@ stat_cards <- function() {
   )
 }
 
-plot_tabs <- function(build) {
+plot_tabs <- function(panel, catalog, build) {
   navset_card_tab(
     id = "tabs",
     full_screen = TRUE,
-    height = "calc(max(520px, 72vh))",
-    nav_panel(tab_scatter, plotOutput("scatter", height = "100%")),
-    nav_panel(tab_over_time, plotOutput("time_series", height = "100%")),
-    nav_panel(tab_by_decade, plotOutput("by_decade", height = "100%")),
-    nav_panel(tab_lead_lag, plotOutput("lead_lag", height = "100%")),
+    height = "calc(max(560px, 76vh))",
+    nav_panel(tab_scatter, scatter_toolbar(panel), plotOutput("scatter", height = "100%")),
+    nav_panel(tab_over_time, over_time_toolbar(), plotOutput("time_series", height = "100%")),
+    nav_panel(tab_by_decade, by_decade_toolbar(), plotOutput("by_decade", height = "100%")),
+    nav_panel(tab_lead_lag, lead_lag_toolbar(), plotOutput("lead_lag", height = "100%")),
     nav_panel(
       tab_relationships,
+      relationships_toolbar(catalog),
       conditionalPanel(
-        condition = paste0("input.relationship_view == '", view_heatmap, "'"),
+        condition = equals_view("relationship_view", view_heatmap),
         plotOutput("heatmap", height = relationship_plot_height)
       ),
       conditionalPanel(
-        condition = paste0("input.relationship_view == '", view_ranking, "'"),
+        condition = equals_view("relationship_view", view_ranking),
         layout_columns(
           col_widths = breakpoints(sm = 12, lg = c(7, 5)),
           plotOutput("ranking_plot", height = relationship_plot_height),
@@ -251,16 +263,11 @@ app_ui <- function(panel, catalog, build) {
         variable_controls(catalog),
         date_range_control(panel),
         correlation_method_control(),
-        scatter_controls(panel),
-        time_series_controls(),
-        decade_controls(),
-        lead_lag_controls(),
-        relationship_controls(catalog),
         share_and_export_controls()
       ),
       useBusyIndicators(),
       stat_cards(),
-      plot_tabs(build)
+      plot_tabs(panel, catalog, build)
     )
   }
 }

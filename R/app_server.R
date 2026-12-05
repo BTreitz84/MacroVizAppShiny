@@ -36,14 +36,33 @@ app_server <- function(panel, catalog) {
       )
     })
 
+    heatmap_ranking <- reactive({
+      rank_relationships(
+        panel, catalog, anchor_variable(), input$date_range[1], input$date_range[2],
+        method = input$correlation_method
+      )
+    })
+
+    heatmap_variables <- reactive({
+      if (length(input$heatmap_vars) > 0) {
+        input$heatmap_vars
+      } else {
+        anchored_variable_set(heatmap_ranking(), anchor_variable(), input$heatmap_k)
+      }
+    })
+
     heatmap_data <- reactive({
-      validate(need(length(input$heatmap_vars) >= 2, "Pick at least two variables."))
-      correlation_matrix(panel, input$heatmap_vars, input$date_range[1], input$date_range[2], input$correlation_method)
+      validate(need(length(heatmap_variables()) >= 2, "Pick at least two variables."))
+      correlation_matrix(panel, heatmap_variables(), input$date_range[1], input$date_range[2], input$correlation_method)
+    })
+
+    anchor_variable <- reactive({
+      if (identical(input$anchor_side, anchor_y)) input$y_var else input$x_var
     })
 
     ranking_data <- reactive({
       rank_relationships(
-        panel, catalog, input$x_var, input$date_range[1], input$date_range[2],
+        panel, catalog, anchor_variable(), input$date_range[1], input$date_range[2],
         method = input$correlation_method, best_lag = identical(input$ranking_lag, ranking_at_best)
       )
     })
@@ -191,14 +210,14 @@ app_server <- function(panel, catalog) {
       ranking <- ranking_data()
       validate(need(nrow(ranking) > 0, "No variable has enough overlapping months with this one."))
       plot_relationship_ranking(
-        ranking, input$x_var,
+        ranking, anchor_variable(),
         best_lag = identical(input$ranking_lag, ranking_at_best),
         mode = mode, correlation_method = input$correlation_method
       )
     }
 
     relationships_chart <- function(mode) {
-      switch(input$relationship_view, "Heatmap" = heatmap_chart(mode), "What moves with X" = ranking_chart(mode))
+      if (identical(input$relationship_view, view_heatmap)) heatmap_chart(mode) else ranking_chart(mode)
     }
 
     chart_for_tab <- function(tab, mode) {
@@ -226,7 +245,7 @@ app_server <- function(panel, catalog) {
         "Relationships" = if (identical(input$relationship_view, view_heatmap)) {
           export_heatmap(heatmap_data())
         } else {
-          export_ranking(ranking_data())
+          export_ranking(ranking_data(), anchor_variable())
         },
         "Data" = overview
       )
@@ -264,14 +283,31 @@ app_server <- function(panel, catalog) {
     })
     output$overview <- renderReactable(overview_table(overview))
 
+    heatmap_filled_once <- FALSE
+
+    observeEvent(
+      list(anchor_variable(), input$heatmap_k, input$correlation_method, input$date_range),
+      {
+        keep_restored_selection <- !heatmap_filled_once && length(input$heatmap_vars) > 0
+        heatmap_filled_once <<- TRUE
+        if (keep_restored_selection) return()
+
+        updateSelectizeInput(
+          session, "heatmap_vars",
+          selected = anchored_variable_set(heatmap_ranking(), anchor_variable(), input$heatmap_k)
+        )
+      }
+    )
+
     observeEvent(input$heatmap_group, {
       group_variables <- filter(catalog, group == input$heatmap_group)$label
       updateSelectizeInput(session, "heatmap_vars", selected = head(group_variables, max_heatmap_variables))
     }, ignoreInit = TRUE)
 
     observeEvent(input$ranking_pick, {
-      sliders <- lag_to_sliders(input$ranking_pick$lag)
-      updateSelectInput(session, "y_var", selected = input$ranking_pick$variable)
+      anchor_is_y <- identical(input$anchor_side, anchor_y)
+      sliders <- lag_to_sliders(input$ranking_pick$lag, input$anchor_side)
+      updateSelectInput(session, if (anchor_is_y) "x_var" else "y_var", selected = input$ranking_pick$variable)
       updateSliderInput(session, "x_lag", value = sliders$x_lag)
       updateSliderInput(session, "y_lag", value = sliders$y_lag)
       nav_select("tabs", tab_scatter, session = session)

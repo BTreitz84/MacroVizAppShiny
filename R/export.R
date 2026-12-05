@@ -46,6 +46,9 @@ export_heatmap <- function(correlations) {
   transmute(correlations, variable_x = as.character(variable_x), variable_y = as.character(variable_y), correlation = r, n_months = n)
 }
 
-export_ranking <- function(ranking) {
-  transmute(ranking, variable, group, correlation = r, n_months = n, lag_months_x_leads_y = lag)
+export_ranking <- function(ranking, anchor) {
+  transmute(
+    ranking, anchor = anchor, variable, group, correlation = r, n_months = n,
+    lag_months_anchor_leads = lag
+  )
 }
