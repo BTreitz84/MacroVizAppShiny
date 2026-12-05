@@ -1,6 +1,6 @@
 # MacroVizAppShiny
 
-Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 138 variables, 1920 to the latest complete month.
+Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 144 variables, 1920 to the latest complete month.
 
 - **Scatter:** dots with a fit, or a connected path that joins the months in time order. Hover a point to see its month and values; click it to mark that month on every chart.
 - **Over time:** both series with recession shading, standardized to share one axis, or the rolling and expanding correlation.
