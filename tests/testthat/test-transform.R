@@ -27,6 +27,15 @@ test_that("series_long returns one row per date and variable", {
   expect_setequal(long$variable, c("rising", "doubling"))
 })
 
+test_that("series_long keeps only months where every selected variable has a value", {
+  panel <- toy_panel()
+  panel$doubling[c(1, 6)] <- NA
+  long <- series_long(panel, c("rising", "doubling"), min(panel$date), max(panel$date))
+  expect_equal(nrow(long), 8)
+  expect_equal(min(long$date), panel$date[2])
+  expect_equal(max(long$date), panel$date[5])
+})
+
 test_that("recession_spells returns each run of recession months with its end month", {
   panel <- toy_panel()
   spells <- recession_spells(panel$date, panel$recession)

@@ -2,6 +2,32 @@ series_colours <- c("#0072B2", "#D55E00")
 recession_fill <- "grey70"
 min_obs_per_decade <- 12
 
+decade_colours <- c(
+  "1920" = "#1F3A93",
+  "1930" = "#D7191C",
+  "1940" = "#F58231",
+  "1950" = "#D4A800",
+  "1960" = "#3CB44B",
+  "1970" = "#00B5CC",
+  "1980" = "#911EB4",
+  "1990" = "#FF69B4",
+  "2000" = "#8B5A2B",
+  "2010" = "#00695C",
+  "2020" = "#4D4D4D"
+)
+
+scale_colour_decade <- function(...) {
+  scale_colour_manual(values = decade_colours, drop = FALSE, ...)
+}
+
+assert_decades_have_colours <- function(decades) {
+  missing_decades <- setdiff(as.character(unique(decades)), names(decade_colours))
+  if (length(missing_decades) > 0) {
+    stop("No colour defined for decade(s) ", paste(missing_decades, collapse = ", "),
+         ". Add them to decade_colours in R/viz.R.")
+  }
+}
+
 theme_macro <- function() {
   theme_minimal(base_size = 13) +
     theme(
@@ -34,10 +60,11 @@ plot_scatter <- function(pair, x_label, y_label, method = "lm", show_se = TRUE,
   if (length(highlight_decades) == 0) {
     plot <- plot + geom_point(colour = "grey30", size = 1.2, alpha = 0.7)
   } else {
+    assert_decades_have_colours(highlight_decades)
     plot <- plot +
       geom_point(data = filter(pair, !decade %in% highlight_decades), colour = "grey80", size = 1.2) +
       geom_point(data = filter(pair, decade %in% highlight_decades), aes(colour = decade), size = 1.8) +
-      scale_colour_viridis_d(name = "Decade", breaks = highlight_decades, drop = FALSE)
+      scale_colour_decade(name = "Decade", breaks = intersect(highlight_decades, as.character(pair$decade)))
   }
 
   plot <- plot +
@@ -79,10 +106,12 @@ plot_time_series <- function(series, spells, facet_labels, show_recessions = TRU
 }
 
 plot_by_decade <- function(pair, x_label, y_label, show_regression = TRUE, show_correlation = TRUE) {
+  assert_decades_have_colours(pair$decade)
+
   plot <- ggplot(pair, aes(x, y)) +
     geom_point(aes(colour = decade), size = 1) +
     facet_wrap(~ decade) +
-    scale_colour_viridis_d(drop = FALSE) +
+    scale_colour_decade() +
     labs(title = paste(y_label, "vs", x_label, "by decade"), x = x_label, y = y_label) +
     guides(colour = "none") +
     theme_macro()

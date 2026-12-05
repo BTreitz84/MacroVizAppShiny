@@ -20,8 +20,8 @@ series_long <- function(panel, variables, start, end) {
   panel |>
     filter(date >= start, date <= end) |>
     select(date, all_of(unique(variables))) |>
-    pivot_longer(-date, names_to = "variable", values_to = "value") |>
-    filter(!is.na(value))
+    drop_na() |>
+    pivot_longer(-date, names_to = "variable", values_to = "value")
 }
 
 month_after <- function(dates) {

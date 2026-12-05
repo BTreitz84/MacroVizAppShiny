@@ -34,7 +34,8 @@ app_server <- function(panel, catalog) {
     output$time_series <- renderPlot({
       variables <- unique(c(input$x_var, input$y_var))
       series <- series_long(panel, variables, input$date_range[1], input$date_range[2])
-      window <- filter(panel, date >= input$date_range[1], date <= input$date_range[2])
+      require_enough_pairs(distinct(series, date))
+      window <- filter(panel, date >= min(series$date), date <= max(series$date))
       facet_labels <- setNames(axis_label(variables, 0, catalog), variables)
 
       plot_time_series(
