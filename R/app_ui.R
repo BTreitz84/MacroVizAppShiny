@@ -27,7 +27,7 @@ anchor_y <- "Y"
 ranking_at_zero <- "zero"
 ranking_at_best <- "best"
 default_top_k <- 10
-control_none <- ""
+control_none <- "(none)"
 tab_plot_height <- "calc(max(440px, 56vh))"
 relationship_plot_height <- "calc(max(520px, 66vh))"
 

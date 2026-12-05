@@ -19,7 +19,7 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
 
     control_variable <- reactive({
       control <- input$control_var
-      if (is.null(control) || !nzchar(control)) return(NULL)
+      if (is.null(control) || control %in% c("", control_none)) return(NULL)
       validate(need(!control %in% c(input$x_var, input$y_var), "The control variable must differ from X and Y."))
       control
     })
@@ -422,8 +422,11 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
     )
 
     observeEvent(input$heatmap_group, {
-      group_variables <- filter(catalog, group == input$heatmap_group)$label
-      updateSelectizeInput(session, "heatmap_vars", selected = head(group_variables, max_heatmap_variables))
+      group_variables <- setdiff(filter(catalog, group == input$heatmap_group)$label, anchor_variable())
+      updateSelectizeInput(
+        session, "heatmap_vars",
+        selected = c(anchor_variable(), head(group_variables, max_heatmap_variables - 1))
+      )
     }, ignoreInit = TRUE)
 
     observeEvent(input$ranking_pick, {
