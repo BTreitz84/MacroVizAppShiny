@@ -1,6 +1,8 @@
 unit_labels <- c(
   yoy_pct = "YoY change, %",
   level_pct = "level, %",
+  level_hours = "level, hours per week",
+  level_persons = "level, persons",
   factor_return_pct = "monthly return, %",
   std_dev = "standard deviations",
   growth_pct = "growth, % annualized",
