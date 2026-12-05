@@ -3,7 +3,7 @@ test_that("the shipped catalog has unique labels and known units", {
   expect_equal(anyDuplicated(catalog$label), 0)
   expect_true(all(catalog$unit %in% names(unit_labels)))
   expect_true(all(catalog$source %in% c("fred", "french", "aqr", "q_factors", "legacy")))
-  expect_true(all(catalog$transform %in% c("none", "yoy_pct")))
+  expect_true(all(catalog$transform %in% c("none", "yoy_pct", "inverse_yoy_pct")))
 })
 
 test_that("grouped_choices keeps the catalog order of groups", {

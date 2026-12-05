@@ -17,6 +17,13 @@ test_that("apply_transform computes year-over-year percent change", {
   expect_equal(result[13:14], c(10, 21))
 })
 
+test_that("apply_transform inverts the quote before the year-over-year change", {
+  values <- c(rep(0.5, 12), 0.25, 1)
+  result <- apply_transform(values, "inverse_yoy_pct")
+  expect_true(all(is.na(result[1:12])))
+  expect_equal(result[13:14], c(100, -50))
+})
+
 test_that("apply_transform rejects unknown transforms", {
   expect_error(apply_transform(1, "log"), "Unknown transform")
 })

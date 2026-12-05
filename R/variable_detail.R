@@ -21,7 +21,8 @@ frequency_notes <- c(
 
 transform_notes <- c(
   none = "As published",
-  yoy_pct = "Year-over-year percent change, computed from the levels"
+  yoy_pct = "Year-over-year percent change, computed from the levels",
+  inverse_yoy_pct = "Quote inverted to units per US dollar, then year-over-year percent change"
 )
 
 read_build_issues <- function() {

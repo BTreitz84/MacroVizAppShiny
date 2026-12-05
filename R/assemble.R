@@ -14,6 +14,7 @@ apply_transform <- function(values, transform) {
     transform,
     none = values,
     yoy_pct = (values / lag(values, 12) - 1) * 100,
+    inverse_yoy_pct = apply_transform(1 / values, "yoy_pct"),
     stop("Unknown transform: ", transform)
   )
 }
