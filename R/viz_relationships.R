@@ -1,3 +1,10 @@
+heatmap_label_width <- 22
+
+wrap_axis_text <- function(text, width) {
+  vapply(text, function(one) paste(strwrap(one, width = width), collapse = "
+"), character(1), USE.NAMES = FALSE)
+}
+
 plot_correlation_heatmap <- function(correlations, mode = "light", correlation_method = "pearson", anchor = NULL) {
   palette <- plot_palette(mode)
   variable_count <- nlevels(correlations$variable_x)
@@ -5,11 +12,14 @@ plot_correlation_heatmap <- function(correlations, mode = "light", correlation_m
   legend_inside <- variable_count >= 8
   lower_triangle <- filter(correlations, as.integer(variable_x) <= as.integer(variable_y))
   has_anchor <- !is.null(anchor) && anchor %in% levels(correlations$variable_x)
-  axis_label <- function(name) if (has_anchor) ifelse(name == anchor, paste0(name, " (anchor)"), name) else name
+  axis_label <- function(name) {
+    marked <- if (has_anchor) ifelse(name == anchor, paste0(name, " *"), name) else name
+    wrap_axis_text(marked, heatmap_label_width)
+  }
   anchor_cells <- if (has_anchor) filter(lower_triangle, variable_x == anchor | variable_y == anchor) else lower_triangle[0, ]
   subtitle <- paste0(
     variable_count, " variables, ordered by similarity",
-    if (has_anchor) paste0("; outlined: ", anchor, " (the anchor)") else ""
+    if (has_anchor) "; the outlined row and column (*) is the anchor" else ""
   )
 
   plot <- ggplot(lower_triangle, aes(variable_x, variable_y, fill = r)) +
@@ -31,7 +41,8 @@ plot_correlation_heatmap <- function(correlations, mode = "light", correlation_m
     ) +
     theme_macro(mode) +
     theme(
-      axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
+      axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, lineheight = 0.85),
+      axis.text.y = element_text(lineheight = 0.85),
       panel.grid = element_blank(),
       legend.direction = "vertical",
       legend.position = if (legend_inside) "inside" else "right",
