@@ -21,6 +21,15 @@ test_that("prepare_pair keeps the date window inclusive", {
   expect_equal(nrow(pair), 2)
 })
 
+test_that("swap_selection exchanges variables and their lags", {
+  swapped <- swap_selection("Rates", "Inflation", 3, 0)
+
+  expect_equal(swapped$x_var, "Inflation")
+  expect_equal(swapped$y_var, "Rates")
+  expect_equal(swapped$x_lag, 0)
+  expect_equal(swapped$y_lag, 3)
+})
+
 test_that("series_long returns one row per date and variable", {
   long <- series_long(toy_panel(), c("rising", "doubling"), as.Date("1999-11-01"), as.Date("2000-04-01"))
   expect_equal(nrow(long), 12)

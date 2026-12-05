@@ -18,6 +18,11 @@ read_panel <- function() {
     add_decade()
 }
 
+read_latest_build <- function() {
+  read_parquet(processed_data_path(build_meta_file), mmap = FALSE) |>
+    slice_max(timestamp, n = 1, with_ties = FALSE)
+}
+
 write_panel <- function(panel) {
   write_with_directory(processed_data_path(panel_file), function(p) write_parquet(panel, p))
 }

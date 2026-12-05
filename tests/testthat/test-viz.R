@@ -43,6 +43,16 @@ test_that("highlighting a decade without data in the window builds a plain scatt
   expect_no_warning(ggplot2::ggplot_build(plot_scatter(pair, "x", "y", highlight_decades = "1970")))
 })
 
+test_that("plot_lag_scan builds in both colour modes and names the strongest lag", {
+  scan <- lag_scan(leading_panel(3), "x_series", "y_series", max_lag = 6)
+
+  for (mode in c("light", "dark")) {
+    plot <- plot_lag_scan(scan, "X", "Y", mode = mode)
+    expect_s3_class(plot, "ggplot")
+    expect_match(ggplot2::get_labs(plot)$subtitle, "X leads Y by 3 months")
+  }
+})
+
 test_that("every chart builds in both colour modes", {
   pair <- prepare_pair(toy_panel(), "rising", "doubling")
   series <- series_long(toy_panel(), c("rising", "doubling"), min(toy_panel()$date), max(toy_panel()$date))

@@ -16,6 +16,10 @@ prepare_pair <- function(panel, x_var, y_var, x_lag = 0, y_lag = 0,
     filter(date >= start, date <= end, !is.na(x), !is.na(y))
 }
 
+swap_selection <- function(first_var, second_var, first_lag, second_lag) {
+  tibble(x_var = second_var, y_var = first_var, x_lag = second_lag, y_lag = first_lag)
+}
+
 series_long <- function(panel, variables, start, end) {
   panel |>
     filter(date >= start, date <= end) |>

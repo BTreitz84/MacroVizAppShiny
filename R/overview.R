@@ -12,6 +12,11 @@ data_overview <- function(panel, catalog) {
     )
 }
 
+freshness_note <- function(build) {
+  updated <- sub("^0", "", format(build$data_vintage, "%d %b %Y"))
+  paste0("Data through ", format(build$sample_end, "%b %Y"), ", last updated ", updated, ".")
+}
+
 overview_table <- function(overview) {
   reactable(
     overview,

@@ -72,6 +72,31 @@ plot_time_series <- function(series, spells, facet_labels, show_recessions = TRU
   plot
 }
 
+plot_lag_scan <- function(scan, x_name, y_name, mode = "light") {
+  palette <- plot_palette(mode)
+  peak <- strongest_lag(scan)
+  max_lag <- max(abs(scan$lag))
+
+  ggplot(scan, aes(lag, r)) +
+    geom_hline(yintercept = 0, colour = palette$recession, linewidth = 0.4) +
+    geom_vline(xintercept = 0, colour = palette$recession, linetype = "dashed", linewidth = 0.4) +
+    geom_line(colour = palette$series[1], linewidth = 0.8, na.rm = TRUE) +
+    geom_point(colour = palette$series[1], size = 1.6, na.rm = TRUE) +
+    geom_point(data = peak, colour = palette$series[2], size = 4) +
+    scale_x_continuous(breaks = seq(-max_lag, max_lag, by = 6)) +
+    coord_cartesian(ylim = c(-1, 1)) +
+    labs(
+      title = "Correlation by lead and lag",
+      subtitle = paste0(
+        "Strongest: r = ", formatC(peak$r, format = "f", digits = 2), " when ",
+        describe_lead(peak$lag, x_name, y_name)
+      ),
+      x = paste0("Months (negative: ", y_name, " leads, positive: ", x_name, " leads)"),
+      y = "Correlation r"
+    ) +
+    theme_macro(mode)
+}
+
 plot_by_decade <- function(pair, x_label, y_label, show_regression = TRUE, show_correlation = TRUE,
                            mode = "light") {
   assert_decades_have_colours(pair$decade)
