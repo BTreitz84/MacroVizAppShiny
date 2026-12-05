@@ -233,7 +233,9 @@ relationships_toolbar <- function(catalog) {
         choices = c("The same month" = ranking_at_zero, "Each variable's best lead or lag" = ranking_at_best),
         inline = TRUE
       ),
-      toolbar_note("Ranks all other variables. Click a row to open the pair on the Scatter tab.")
+      toolbar_slider("ranking_n", "Top n each side (chart)", 3, ranking_max_n, ranking_top_n),
+      div(style = "width: 200px;", selectInput("ranking_group", "Only from group", choices = c(ranking_all_groups, groups), width = "100%")),
+      toolbar_note("Click a row to open the pair on the Scatter tab.")
     ),
     toolbar_note("The lag sliders and the control variable are not used on this tab.")
   )

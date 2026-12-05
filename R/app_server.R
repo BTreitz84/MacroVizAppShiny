@@ -85,6 +85,8 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
       )
     })
 
+    ranking_shown <- reactive(ranking_in_group(ranking_data(), input$ranking_group))
+
     correlation_over_time_data <- reactive({
       correlation_over_time(
         pair(),
@@ -236,12 +238,13 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
     }
 
     ranking_chart <- function(mode) {
-      ranking <- ranking_data()
-      validate(need(nrow(ranking) > 0, "No variable has enough overlapping months with this one."))
+      ranking <- ranking_shown()
+      validate(need(nrow(ranking) > 0, "No variable in this group has enough overlapping months with this one."))
       plot_relationship_ranking(
         ranking, anchor_variable(),
         best_lag = identical(input$ranking_lag, ranking_at_best),
-        mode = mode, correlation_method = input$correlation_method
+        mode = mode, correlation_method = input$correlation_method,
+        top_n = input$ranking_n, group = input$ranking_group
       )
     }
 
@@ -274,7 +277,7 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
         "Relationships" = if (identical(input$relationship_view, view_heatmap)) {
           export_heatmap(heatmap_data())
         } else {
-          export_ranking(ranking_data(), anchor_variable())
+          export_ranking(ranking_shown(), anchor_variable())
         },
         "Data" = overview
       )
@@ -341,7 +344,7 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
     output$heatmap <- renderPlot(res = plot_resolution, bg = "transparent", heatmap_chart(plot_mode()))
     output$ranking_plot <- renderPlot(res = plot_resolution, bg = "transparent", ranking_chart(plot_mode()))
     output$ranking_table <- renderReactable({
-      ranking <- ranking_data()
+      ranking <- ranking_shown()
       validate(need(nrow(ranking) > 0, "No variable has enough overlapping months with this one."))
       ranking_table(ranking, best_lag = identical(input$ranking_lag, ranking_at_best))
     })

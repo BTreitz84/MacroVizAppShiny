@@ -3,6 +3,8 @@ heatmap_label_limit <- 20
 min_overlap_for_matrix <- 24
 min_overlap_for_ranking <- 60
 ranking_top_n <- 15
+ranking_max_n <- 30
+ranking_all_groups <- "All groups"
 
 cluster_order <- function(correlations) {
   if (ncol(correlations) < 3) return(colnames(correlations))
@@ -69,6 +71,11 @@ rank_relationships <- function(panel, catalog, target, start, end, method = "pea
     left_join(select(catalog, variable = label, group), by = "variable") |>
     filter(!is.na(r)) |>
     arrange(desc(r))
+}
+
+ranking_in_group <- function(ranking, group) {
+  if (is.null(group) || group %in% c("", ranking_all_groups)) return(ranking)
+  filter(ranking, group == !!group)
 }
 
 top_relationships <- function(ranking, top_n = ranking_top_n) {

@@ -85,6 +85,22 @@ test_that("top_relationships keeps the strongest of each sign, sorted", {
   expect_equal(top$r, sort(top$r))
 })
 
+test_that("ranking_in_group keeps one group, or everything for the all-groups choice", {
+  ranking <- tibble(variable = letters[1:4], r = c(0.9, 0.5, -0.2, -0.6), lag = 0L, n = 100, group = c("g1", "g2", "g1", "g2"))
+  expect_equal(ranking_in_group(ranking, "g1")$variable, c("a", "c"))
+  expect_equal(ranking_in_group(ranking, ranking_all_groups), ranking)
+  expect_equal(ranking_in_group(ranking, ""), ranking)
+  expect_equal(nrow(ranking_in_group(ranking, "missing")), 0)
+})
+
+test_that("the ranking chart honours top n and group", {
+  ranking <- tibble(variable = letters[1:6], r = c(0.9, 0.5, 0.1, -0.2, -0.6, -0.95), lag = 0L, n = 100, group = "g")
+  chart <- plot_relationship_ranking(ranking, "X", top_n = 1, group = "g")
+  expect_equal(nrow(chart$data), 2)
+  expect_match(chart$labels$subtitle, "top 1")
+  expect_match(chart$labels$subtitle, "Group: g")
+})
+
 test_that("lag_to_sliders puts a positive lead on X and a negative one on Y", {
   expect_equal(lag_to_sliders(5), tibble(x_lag = 5, y_lag = 0))
   expect_equal(lag_to_sliders(-4), tibble(x_lag = 0, y_lag = 4))

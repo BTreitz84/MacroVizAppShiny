@@ -48,9 +48,10 @@ plot_correlation_heatmap <- function(correlations, mode = "light", correlation_m
 }
 
 plot_relationship_ranking <- function(ranking, target_label, best_lag = FALSE, mode = "light",
-                                      correlation_method = "pearson") {
+                                      correlation_method = "pearson", top_n = ranking_top_n, group = NULL) {
   palette <- plot_palette(mode)
-  shown <- top_relationships(ranking) |>
+  group_note <- if (is.null(group) || group %in% c("", ranking_all_groups)) "" else paste0(" Group: ", group, ".")
+  shown <- top_relationships(ranking, top_n) |>
     mutate(
       label = if (best_lag) paste0(variable, " (", sprintf("%+d", lag), ")") else variable,
       label = factor(label, levels = label),
@@ -70,12 +71,14 @@ plot_relationship_ranking <- function(ranking, target_label, best_lag = FALSE, m
       subtitle = if (best_lag) {
         paste(strwrap(paste0(
           "Strongest correlation within ", max_scan_lag_months, " months either way. ",
-          "Brackets: months by which ", target_label, " leads (+) or lags (-) the variable."
+          "Brackets: months by which ", target_label, " leads (+) or lags (-) the variable.", group_note
         ), width = 55), collapse = "
 ")
       } else {
-        "Correlation at the same month,
-strongest positive and negative"
+        paste(strwrap(paste0(
+          "Correlation at the same month, top ", top_n, " positive and negative.", group_note
+        ), width = 55), collapse = "
+")
       },
       x = correlation_symbol(correlation_method), y = NULL
     ) +
