@@ -1,0 +1,107 @@
+series_colours <- c("#0072B2", "#D55E00")
+recession_fill <- "grey70"
+min_obs_per_decade <- 12
+
+theme_macro <- function() {
+  theme_minimal(base_size = 13) +
+    theme(
+      panel.grid.minor = element_blank(),
+      plot.title = element_text(face = "bold"),
+      legend.position = "bottom"
+    )
+}
+
+smooth_formula <- function(method) {
+  if (method == "gam") y ~ s(x, bs = "cs") else y ~ x
+}
+
+correlation_subtitle <- function(pair) {
+  overall <- correlation_overall(pair)
+  paste0("n = ", overall$n, " months, correlation r = ", formatC(overall$r, format = "f", digits = 2))
+}
+
+plot_scatter <- function(pair, x_label, y_label, method = "lm", show_se = TRUE,
+                         highlight_decades = character(), mark_recessions = TRUE) {
+  plot <- ggplot(pair, aes(x, y)) +
+    labs(
+      title = paste(y_label, "vs", x_label),
+      subtitle = correlation_subtitle(pair),
+      x = x_label,
+      y = y_label
+    ) +
+    theme_macro()
+
+  if (length(highlight_decades) == 0) {
+    plot <- plot + geom_point(colour = "grey30", size = 1.2, alpha = 0.7)
+  } else {
+    plot <- plot +
+      geom_point(data = filter(pair, !decade %in% highlight_decades), colour = "grey80", size = 1.2) +
+      geom_point(data = filter(pair, decade %in% highlight_decades), aes(colour = decade), size = 1.8) +
+      scale_colour_viridis_d(name = "Decade", breaks = highlight_decades, drop = FALSE)
+  }
+
+  plot <- plot +
+    geom_smooth(method = method, formula = smooth_formula(method), se = show_se,
+                colour = "black", linewidth = 0.9)
+
+  if (mark_recessions) {
+    plot <- plot +
+      geom_point(data = filter(pair, recession %in% TRUE), shape = 4, size = 3, colour = "black") +
+      labs(caption = "x = recession month")
+  }
+
+  plot
+}
+
+plot_time_series <- function(series, spells, facet_labels, show_recessions = TRUE) {
+  series <- mutate(series, panel_title = facet_labels[variable])
+
+  plot <- ggplot(series, aes(date, value)) +
+    geom_line(aes(colour = variable), linewidth = 0.5) +
+    facet_wrap(~ panel_title, ncol = 1, scales = "free_y") +
+    scale_colour_manual(values = series_colours) +
+    labs(x = NULL, y = NULL, title = "Both series over time") +
+    guides(colour = "none") +
+    theme_macro() +
+    theme(strip.text = element_text(face = "bold", hjust = 0))
+
+  if (show_recessions) {
+    plot <- plot +
+      geom_rect(
+        data = spells,
+        aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+        inherit.aes = FALSE, fill = recession_fill, alpha = 0.35
+      ) +
+      labs(caption = "grey bands = recessions")
+  }
+
+  plot
+}
+
+plot_by_decade <- function(pair, x_label, y_label, show_regression = TRUE, show_correlation = TRUE) {
+  plot <- ggplot(pair, aes(x, y)) +
+    geom_point(aes(colour = decade), size = 1) +
+    facet_wrap(~ decade) +
+    scale_colour_viridis_d(drop = FALSE) +
+    labs(title = paste(y_label, "vs", x_label, "by decade"), x = x_label, y = y_label) +
+    guides(colour = "none") +
+    theme_macro()
+
+  if (show_regression) {
+    enough_data <- pair |>
+      group_by(decade) |>
+      filter(n() >= min_obs_per_decade) |>
+      ungroup()
+    plot <- plot + geom_smooth(data = enough_data, method = "lm", formula = y ~ x, se = FALSE, colour = "black")
+  }
+
+  if (show_correlation) {
+    correlations <- correlation_by_decade(pair, min_obs_per_decade) |>
+      mutate(label = ifelse(is.na(r), paste0("n = ", n, " (too few)"), paste0("r = ", formatC(r, format = "f", digits = 2))))
+    plot <- plot +
+      geom_text(data = correlations, aes(x = -Inf, y = Inf, label = label),
+                hjust = -0.1, vjust = 1.5, inherit.aes = FALSE, size = 3.5)
+  }
+
+  plot
+}

@@ -1,0 +1,62 @@
+panel_start <- as.Date("1920-01-01")
+history_start <- as.Date("1919-01-01")
+quarterly_fill_months <- 2
+
+carry_forward <- function(values, max_gap) {
+  last_seen <- cummax(ifelse(is.na(values), 0, seq_along(values)))
+  months_since_seen <- seq_along(values) - last_seen
+  carried <- values[pmax(last_seen, 1)]
+  ifelse(last_seen > 0 & months_since_seen <= max_gap, carried, NA_real_)
+}
+
+apply_transform <- function(values, transform) {
+  switch(
+    transform,
+    none = values,
+    yoy_pct = (values / lag(values, 12) - 1) * 100,
+    stop("Unknown transform: ", transform)
+  )
+}
+
+align_to_dates <- function(dates, observed_dates, observed_values) {
+  observed_values[match(dates, observed_dates)]
+}
+
+fred_column <- function(observations, id, native_frequency, transform, dates) {
+  series <- filter(observations, series_id == id)
+  values <- align_to_dates(dates, series$date, series$value)
+  if (native_frequency == "quarterly") {
+    values <- carry_forward(values, quarterly_fill_months)
+  }
+  apply_transform(values, transform)
+}
+
+factor_column <- function(returns, source_name, factor_id, dates) {
+  series <- filter(returns, source == source_name, source_id == factor_id)
+  align_to_dates(dates, series$date, series$value)
+}
+
+legacy_column <- function(legacy_workbook, legacy_name, dates) {
+  align_to_dates(dates, legacy_workbook$DATE, legacy_workbook[[legacy_name]])
+}
+
+assemble_panel <- function(catalog, fred_observations, factor_returns, legacy_workbook) {
+  last_date <- max(c(fred_observations$date, factor_returns$date))
+  dates <- seq(history_start, last_date, by = "month")
+
+  columns <- lapply(seq_len(nrow(catalog)), function(i) {
+    row <- catalog[i, ]
+    switch(
+      row$source,
+      fred = fred_column(fred_observations, row$source_id, row$native_frequency, row$transform, dates),
+      legacy = legacy_column(legacy_workbook, row$legacy_name, dates),
+      factor_column(factor_returns, row$source, row$source_id, dates)
+    )
+  })
+  names(columns) <- catalog$label
+
+  recession_values <- fred_column(fred_observations, recession_series_id, "monthly", "none", dates)
+
+  bind_cols(tibble(date = dates, recession = recession_values == 1), as_tibble(columns)) |>
+    filter(date >= panel_start)
+}

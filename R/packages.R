@@ -1,0 +1,8 @@
+library(arrow)
+library(dplyr)
+library(ggplot2)
+library(mgcv)
+library(readr)
+library(readxl)
+library(shiny)
+library(tidyr)

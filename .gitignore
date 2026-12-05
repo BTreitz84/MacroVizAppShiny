@@ -1,0 +1,6 @@
+secrets/
+.Renviron
+renv/library/
+.Rhistory
+.RData
+data/raw/
