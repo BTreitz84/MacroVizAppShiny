@@ -2,24 +2,33 @@ plot_correlation_heatmap <- function(correlations, mode = "light", correlation_m
   palette <- plot_palette(mode)
   variable_count <- nlevels(correlations$variable_x)
   show_numbers <- variable_count <= heatmap_label_limit
+  legend_inside <- variable_count >= 8
+  lower_triangle <- filter(correlations, as.integer(variable_x) <= as.integer(variable_y))
 
-  plot <- ggplot(correlations, aes(variable_x, variable_y, fill = r)) +
+  plot <- ggplot(lower_triangle, aes(variable_x, variable_y, fill = r)) +
     geom_tile(colour = palette$grid, linewidth = 0.4) +
     scale_fill_gradient2(
       low = palette$diverging[["low"]], mid = palette$diverging[["mid"]], high = palette$diverging[["high"]],
       midpoint = 0, limits = c(-1, 1), na.value = palette$muted,
       name = correlation_symbol(correlation_method),
-      guide = guide_colourbar(barwidth = unit(8, "cm"), title.position = "left")
+      guide = guide_colourbar(barwidth = unit(0.45, "cm"), barheight = unit(4.5, "cm"), title.position = "top")
     ) +
+    scale_x_discrete(limits = levels(correlations$variable_x)) +
     scale_y_discrete(limits = rev(levels(correlations$variable_y))) +
     labs(
       title = "Correlation heatmap",
-      subtitle = "Variables ordered by similarity. Each pair uses the months both series have.",
-      caption = "grey tile = fewer than 24 overlapping months",
+      subtitle = "Variables ordered by similarity",
+      caption = "Each pair uses the months both series have. Grey tile = fewer than 24 overlapping months.",
       x = NULL, y = NULL
     ) +
     theme_macro(mode) +
-    theme(axis.text.x = element_text(angle = 45, hjust = 1), panel.grid = element_blank())
+    theme(
+      axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
+      panel.grid = element_blank(),
+      legend.direction = "vertical",
+      legend.position = if (legend_inside) "inside" else "right",
+      legend.position.inside = c(0.85, 0.8)
+    )
 
   if (show_numbers) {
     plot <- plot +

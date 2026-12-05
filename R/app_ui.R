@@ -26,7 +26,7 @@ anchor_y <- "Y"
 ranking_at_zero <- "zero"
 ranking_at_best <- "best"
 default_top_k <- 10
-relationship_plot_height <- "calc(max(400px, 54vh))"
+relationship_plot_height <- "calc(max(520px, 66vh))"
 
 app_theme <- function() {
   bs_theme(

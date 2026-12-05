@@ -142,3 +142,11 @@ test_that("heatmap and ranking exports have clear column names", {
     c("anchor", "variable", "group", "correlation", "n_months", "lag_months_anchor_leads")
   )
 })
+
+test_that("the heatmap draws only the lower triangle including the diagonal", {
+  panel <- relationship_panel()
+  variables <- c("x_series", "noise_series", "opposite_series", "y_series")
+  result <- correlation_matrix(panel, variables, min(panel$date), max(panel$date))
+  drawn <- ggplot2::ggplot_build(plot_correlation_heatmap(result))$data[[1]]
+  expect_equal(nrow(drawn), length(variables) * (length(variables) + 1) / 2)
+})
