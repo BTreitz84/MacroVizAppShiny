@@ -67,18 +67,17 @@ Event-level series from the authors' files, summed by month with zeros between a
 | Variables | Probable origin | Status |
 | --- | --- | --- |
 | BBK cycle, irregular, lagging, leading, trend components (5) | FRED (Federal Reserve Bank of Chicago), Brave, Butters and Kelley (2019). Matching FRED series by title: BBKMCY, BBKMIR, BBKMCLA, BBKMCLE, BBKMTRD | verified (provider) |
-| MISPR market, size, MGMT, PERF, RF (5) | Stambaugh and Yuan (2017) | probable |
-| ANOMALY accrual, asset growth, composite issuance, distress, gross profitability, investment to assets, momentum, net operating assets, O-score, ROA, stock issuance (11) | Stambaugh and Yuan (2017) | probable |
+| MISPR market, size, MGMT, PERF, RF (5) | Robert Stambaugh's Wharton page, file M4.csv; Stambaugh and Yuan (2017) | verified (source file); legacy values unresolved |
+| ANOMALY accrual, asset growth, composite issuance, distress, gross profitability, investment to assets, momentum, net operating assets, O-score, ROA, stock issuance (11) | Robert Stambaugh's Wharton page, file AnomalyRet_11_Long_Short_Spread.csv; Stambaugh and Yuan (2017) | verified (source file); legacy values unresolved |
 | LIQF | Pastor and Stambaugh (2003); data file on the authors' Wharton page | verified |
 | BBB yield, CCC yield | ICE BofA via FRED. Series ids not recorded; candidates BAMLC0A4CBBBEY and BAMLH0A3HYCEY | verified (provider) |
 | Wilshire 5000 returns | Wilshire Associates via FRED. Series id not recorded and no current FRED series found | verified (provider) |
-| VOL | Low-volatility factor (your identification; Robeco glossary page defines it in words and names no dataset). Data provider not recorded | probable |
-| CMS | Possible expansion "Conservative, Momentum, Sentiment" (Robeco), supplied by you; the supporting text is hedged and names no dataset or paper. Data provider not recorded | unknown |
+| VOL | Robeco data set "Volatility-sorted portfolios", low-volatility factor from portfolios sorted on size and three-year volatility. Blitz and van Vliet (2007) | verified (file) |
+| CMS | Same Robeco data set: Conservative minus Speculative portfolios of the Conservative Formula. Blitz and van Vliet (2018) | verified (file) |
 
 ## Open questions
 
-- **CMS** (legacy): the text you supplied reads CMS as Robeco's Conservative, Momentum and Sentiment signals, but it is phrased as "if CMS is shorthand for...", describes Robeco's strategy and names no dataset or paper. I recorded it as a possible expansion only. The data provider is still not recorded.
-- **VOL** (legacy): identified as the low-volatility factor, but I found no data provider or dataset. The Robeco page you gave defines the factor only in words.
+- **Legacy factor values**: while tracing the sources I compared the workbook with the source files. For the Stambaugh mispricing and anomaly series, VOL and CMS, the workbook values are not the monthly returns in the source files. The first 12 months of MGMT, for example, equal the compounded cumulative return of the monthly series, but later months do not match it, and correlations with the monthly values are only about 0.2 to 0.3. The transformation is unresolved. These columns are labelled "monthly return, %" in the app, which is probably wrong. LIQF also matches none of the three columns of the Pastor-Stambaugh file well (about 0.26 with the traded factor).
 - **Legacy series in general**: the workbook has no documentation. The FRED-sourced ones (BBK components, BBB and CCC yields, Wilshire 5000) rest on your statement; their FRED series ids were never recorded. The BBK components do exist on FRED today, and the BBB and CCC yields exist there for the last three years only. The mispricing and anomaly series (Stambaugh and Yuan) are inferred from their names.
 - **Jarocinski-Karadi, Bu-Rogers-Wu, Wu-Xia files**: they have no readme. The JK attribution rests on the file name; Wu-Xia on the file names and your pointer.
 - **Jarocinski (2024)**: only the volume (144) and article number (103548) are recorded; the DOI is not.
@@ -96,6 +95,10 @@ Asness, C. and Frazzini, A. (2013). The devil in HML's details. *Journal of Port
 Asness, C. S., Frazzini, A. and Pedersen, L. H. (2019). Quality minus junk. *Review of Accounting Studies*, 24(1), 34-112.
 
 Bauer, M. D. and Swanson, E. T. (2023). A reassessment of monetary policy surprises and high-frequency identification. In *NBER Macroeconomics Annual 2022*, vol. 37, 87-155. University of Chicago Press.
+
+Blitz, D. C. and van Vliet, P. (2007). The volatility effect: Lower risk without lower return. *Journal of Portfolio Management*, 34(1), 102-113.
+
+Blitz, D. C. and van Vliet, P. (2018). The conservative formula: Quantitative investing made easy. *Journal of Portfolio Management*, 44, 24-38. (Issue number not confirmed.)
 
 Boehm, C. E. and Kroner, T. N. (2025). Monetary policy without moving interest rates: The Fed non-yield shock. NBER Working Paper 32636 (June 2024, revised September 2025).
 
@@ -143,7 +146,7 @@ Pastor, L. and Stambaugh, R. F. (2003). Liquidity risk and expected stock return
 
 Pastor, L. and Stambaugh, R. F. Liquidity factor data, 1962-2014. https://faculty.wharton.upenn.edu/wp-content/uploads/2015/04/liq_data_1962_2014.txt
 
-Robeco. Low volatility factor (glossary page). https://www.robeco.com/en-int/glossary/quantitative-investing/low-volatility-factor
+Robeco. Data sets: Volatility-sorted portfolios. https://www.robeco.com/en-uk/insights/2022/04/data-sets-volatility-sorted-portfolios
 
 Stambaugh, R. F. and Yuan, Y. (2017). Mispricing factors. *Review of Financial Studies*, 30(4), 1270-1315.
 
