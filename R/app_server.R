@@ -70,8 +70,8 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
     })
 
     heatmap_data <- reactive({
-      validate(need(length(heatmap_variables()) >= 2, "Pick at least two variables."))
-      correlation_matrix(panel, heatmap_variables(), input$date_range[1], input$date_range[2], input$correlation_method)
+      validate(need(length(setdiff(heatmap_variables(), anchor_variable())) >= 1, "Pick at least one variable besides the one you compare with."))
+      anchor_correlations(panel, heatmap_variables(), anchor_variable(), input$date_range[1], input$date_range[2], input$correlation_method)
     })
 
     anchor_variable <- reactive({
@@ -234,7 +234,10 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
     }
 
     heatmap_chart <- function(mode) {
-      plot_correlation_heatmap(heatmap_data(), mode = mode, correlation_method = input$correlation_method, anchor = anchor_variable())
+      plot_correlation_heatmap(
+        heatmap_data(), anchor_variable(), anchor_side = if (identical(input$anchor_side, anchor_y)) "Y" else "X",
+        mode = mode, correlation_method = input$correlation_method
+      )
     }
 
     ranking_chart <- function(mode) {
@@ -275,7 +278,7 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
         },
         "Lead / lag" = export_lag_scan(lead_lag_data()),
         "Relationships" = if (identical(input$relationship_view, view_heatmap)) {
-          export_heatmap(heatmap_data())
+          export_heatmap(heatmap_data(), anchor_variable())
         } else {
           export_ranking(ranking_shown(), anchor_variable())
         },
@@ -342,7 +345,7 @@ app_server <- function(panel, catalog, issues = read_build_issues()) {
     output$by_period <- renderPlot(res = plot_resolution, bg = "transparent", by_period_chart(plot_mode()))
     output$lead_lag <- renderPlot(res = plot_resolution, bg = "transparent", lead_lag_chart(plot_mode()))
     heatmap_height <- function() {
-      tryCatch(heatmap_height_px(length(heatmap_variables())), error = function(e) heatmap_min_height_px)
+      tryCatch(heatmap_height_px(length(setdiff(heatmap_variables(), anchor_variable()))), error = function(e) heatmap_min_height_px)
     }
     output$heatmap <- renderPlot(res = plot_resolution, bg = "transparent", height = heatmap_height, heatmap_chart(plot_mode()))
     output$ranking_plot <- renderPlot(res = plot_resolution, bg = "transparent", ranking_chart(plot_mode()))

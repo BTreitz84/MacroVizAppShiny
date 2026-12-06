@@ -1,58 +1,47 @@
-heatmap_label_width <- 22
+heatmap_tile_aspect <- 1 / 7
 
-wrap_axis_text <- function(text, width) {
-  vapply(text, function(one) paste(strwrap(one, width = width), collapse = "
-"), character(1), USE.NAMES = FALSE)
-}
-
-plot_correlation_heatmap <- function(correlations, mode = "light", correlation_method = "pearson", anchor = NULL) {
+plot_correlation_heatmap <- function(correlations, anchor, anchor_side = "X", mode = "light",
+                                     correlation_method = "pearson") {
   palette <- plot_palette(mode)
-  variable_count <- nlevels(correlations$variable_x)
-  show_numbers <- variable_count <= heatmap_label_limit
-  legend_inside <- variable_count >= 8
-  lower_triangle <- filter(correlations, as.integer(variable_x) <= as.integer(variable_y))
-  has_anchor <- !is.null(anchor) && anchor %in% levels(correlations$variable_x)
-  mark_anchor <- function(name) if (has_anchor) ifelse(name == anchor, paste0(name, " *"), name) else name
-  x_axis_label <- function(name) wrap_axis_text(mark_anchor(name), heatmap_label_width)
-  anchor_cells <- if (has_anchor) filter(lower_triangle, variable_x == anchor | variable_y == anchor) else lower_triangle[0, ]
-  subtitle <- paste0(
-    variable_count, " variables, ordered by similarity",
-    if (has_anchor) "; the outlined row and column (*) is the anchor" else ""
-  )
+  anchor_name <- paste0(anchor, " (", anchor_side, " variable)")
+  shown <- correlations |>
+    mutate(
+      variable = factor(variable, levels = rev(variable)),
+      anchor_name = anchor_name,
+      label = ifelse(is.na(r), "n/a", formatC(r, format = "f", digits = 2)),
+      dark_tile = !is.na(r) & abs(r) > 0.55
+    )
 
-  plot <- ggplot(lower_triangle, aes(variable_x, variable_y, fill = r)) +
+  ggplot(shown, aes(anchor_name, variable, fill = r)) +
     geom_tile(colour = palette$grid, linewidth = 0.4) +
-    geom_tile(data = anchor_cells, fill = NA, colour = palette$ink, linewidth = 0.7) +
+    geom_text(aes(label = label, colour = dark_tile), size = 3.4) +
     scale_fill_gradient2(
       low = palette$diverging[["low"]], mid = palette$diverging[["mid"]], high = palette$diverging[["high"]],
       midpoint = 0, limits = c(-1, 1), na.value = palette$muted,
       name = correlation_symbol(correlation_method),
       guide = guide_colourbar(barwidth = unit(0.45, "cm"), barheight = unit(4.5, "cm"), title.position = "top")
     ) +
-    scale_x_discrete(limits = levels(correlations$variable_x), labels = x_axis_label) +
-    scale_y_discrete(limits = rev(levels(correlations$variable_y)), labels = mark_anchor) +
+    scale_colour_manual(values = c("FALSE" = palette$ink, "TRUE" = "#FFFFFF"), guide = "none") +
+    scale_x_discrete(position = "top", expand = expansion(add = 0.9)) +
+    coord_fixed(ratio = heatmap_tile_aspect) +
     labs(
-      title = "Correlation heatmap",
-      subtitle = subtitle,
-      caption = "Each pair uses the months both series have. Grey tile = fewer than 24 overlapping months.",
+      title = paste("Correlation with", anchor),
+      subtitle = paste(strwrap(paste0(
+        nrow(shown), " variables, from most positive to most negative. ",
+        "Grey = fewer than ", min_overlap_for_heatmap, " overlapping months."
+      ), width = 60), collapse = "
+"),
       x = NULL, y = NULL
     ) +
     theme_macro(mode) +
     theme(
-      axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, lineheight = 0.85),
       panel.grid = element_blank(),
-      legend.direction = "vertical",
-      legend.position = if (legend_inside) "inside" else "right",
-      legend.position.inside = c(0.85, 0.8)
+      plot.title.position = "plot",
+      axis.text.x = element_text(face = "bold"),
+      axis.ticks = element_blank(),
+      legend.position = "right",
+      legend.direction = "vertical"
     )
-
-  if (show_numbers) {
-    plot <- plot +
-      geom_text(aes(label = formatC(r, format = "f", digits = 2), colour = abs(r) > 0.55), size = if (variable_count <= 12) 3.2 else 2.6, na.rm = TRUE) +
-      scale_colour_manual(values = c("FALSE" = palette$ink, "TRUE" = "#FFFFFF"), guide = "none")
-  }
-
-  plot
 }
 
 plot_relationship_ranking <- function(ranking, target_label, best_lag = FALSE, mode = "light",

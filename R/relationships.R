@@ -1,5 +1,4 @@
 max_heatmap_variables <- 30
-heatmap_label_limit <- 20
 heatmap_min_height_px <- 520
 heatmap_row_px <- 26
 heatmap_margin_px <- 260
@@ -7,37 +6,25 @@ heatmap_margin_px <- 260
 heatmap_height_px <- function(n_variables) {
   max(heatmap_min_height_px, heatmap_row_px * n_variables + heatmap_margin_px)
 }
-min_overlap_for_matrix <- 24
+min_overlap_for_heatmap <- 24
 min_overlap_for_ranking <- 60
 ranking_top_n <- 15
 ranking_max_n <- 30
 ranking_all_groups <- "All groups"
 
-cluster_order <- function(correlations) {
-  if (ncol(correlations) < 3) return(colnames(correlations))
-  distances <- 1 - correlations
-  distances[is.na(distances)] <- 1
-  diag(distances) <- 0
-  tree <- hclust(as.dist((distances + t(distances)) / 2), method = "average")
-  colnames(correlations)[tree$order]
-}
+anchor_correlations <- function(panel, variables, anchor, start, end, method = "pearson") {
+  others <- setdiff(unique(variables), anchor)
+  in_window <- panel$date >= start & panel$date <= end
+  results <- lapply(others, function(other) {
+    correlation_at_lag(panel[[anchor]], panel[[other]], in_window, 0, method, min_overlap_for_heatmap)
+  })
 
-correlation_matrix <- function(panel, variables, start, end, method = "pearson") {
-  variables <- unique(variables)
-  values <- as.matrix(panel[panel$date >= start & panel$date <= end, variables, drop = FALSE])
-  correlations <- suppressWarnings(cor(values, use = "pairwise.complete.obs", method = method))
-  overlap <- crossprod(!is.na(values) * 1)
-  correlations[overlap < min_overlap_for_matrix] <- NA_real_
-  ordered <- cluster_order(correlations)
-
-  expand.grid(variable_x = ordered, variable_y = ordered, stringsAsFactors = FALSE) |>
-    as_tibble() |>
-    mutate(
-      r = correlations[cbind(variable_x, variable_y)],
-      n = overlap[cbind(variable_x, variable_y)],
-      variable_x = factor(variable_x, levels = ordered),
-      variable_y = factor(variable_y, levels = ordered)
-    )
+  tibble(
+    variable = others,
+    n = vapply(results, function(one) one[["n"]], numeric(1)),
+    r = vapply(results, function(one) one[["r"]], numeric(1))
+  ) |>
+    arrange(desc(r))
 }
 
 lagged_values <- function(values, months) {

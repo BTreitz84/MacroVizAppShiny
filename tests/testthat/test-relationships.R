@@ -14,37 +14,37 @@ relationship_catalog <- function() {
   )
 }
 
-test_that("correlation_matrix agrees with cor(), is symmetric and has a unit diagonal", {
+test_that("anchor_correlations agrees with cor(), excludes the anchor and sorts from positive to negative", {
   panel <- relationship_panel()
-  variables <- c("x_series", "noise_series", "opposite_series")
-  result <- correlation_matrix(panel, variables, min(panel$date), max(panel$date))
+  variables <- c("x_series", "noise_series", "opposite_series", "y_series")
+  result <- anchor_correlations(panel, variables, "x_series", min(panel$date), max(panel$date))
 
-  expect_equal(nrow(result), 9)
-  expect_setequal(levels(result$variable_x), variables)
-  pick <- function(a, b) result$r[result$variable_x == a & result$variable_y == b]
-  expect_equal(pick("x_series", "noise_series"), cor(panel$x_series, panel$noise_series))
-  expect_equal(pick("x_series", "noise_series"), pick("noise_series", "x_series"))
-  expect_equal(pick("x_series", "x_series"), 1)
-  expect_lt(pick("x_series", "opposite_series"), -0.9)
+  expect_equal(nrow(result), 3)
+  expect_false("x_series" %in% result$variable)
+  expect_equal(result$r[result$variable == "noise_series"], cor(panel$x_series, panel$noise_series))
+  expect_equal(result$r, sort(result$r, decreasing = TRUE))
+  expect_lt(result$r[result$variable == "opposite_series"], -0.9)
+  expect_equal(result$variable[nrow(result)], "opposite_series")
 })
 
-test_that("correlation_matrix blanks pairs with too few shared months and respects the window", {
+test_that("anchor_correlations blanks pairs with too few shared months, puts them last and respects the window", {
   panel <- relationship_panel()
-  result <- correlation_matrix(panel, c("x_series", "short_series"), min(panel$date), max(panel$date))
-  expect_equal(nrow(result), 4)
-  overlap_pair <- result[result$variable_x == "x_series" & result$variable_y == "short_series", ]
-  expect_equal(overlap_pair$n, 40)
-  expect_false(is.na(overlap_pair$r))
+  result <- anchor_correlations(panel, c("x_series", "short_series", "noise_series"), "x_series", min(panel$date), max(panel$date))
+  expect_equal(result$n[result$variable == "short_series"], 40)
+  expect_false(is.na(result$r[result$variable == "short_series"]))
 
-  early <- correlation_matrix(panel, c("x_series", "short_series"), min(panel$date), panel$date[100])
-  expect_true(is.na(early$r[early$variable_x == "x_series" & early$variable_y == "short_series"]))
+  early <- anchor_correlations(panel, c("x_series", "short_series", "noise_series"), "x_series", min(panel$date), panel$date[100])
+  expect_true(is.na(early$r[early$variable == "short_series"]))
+  expect_equal(early$variable[nrow(early)], "short_series")
 })
 
-test_that("correlation_matrix uses ranks for spearman", {
+test_that("anchor_correlations uses ranks for spearman and works with the Y variable as anchor", {
   panel <- relationship_panel()
   panel$curve_series <- exp(panel$x_series / 2)
-  result <- correlation_matrix(panel, c("x_series", "curve_series"), min(panel$date), max(panel$date), "spearman")
-  expect_equal(result$r[result$variable_x == "x_series" & result$variable_y == "curve_series"], 1)
+  result <- anchor_correlations(panel, c("x_series", "curve_series"), "x_series", min(panel$date), max(panel$date), "spearman")
+  expect_equal(result$r, 1)
+  from_y <- anchor_correlations(panel, c("x_series", "y_series"), "y_series", min(panel$date), max(panel$date))
+  expect_equal(from_y$variable, "x_series")
 })
 
 test_that("rank_relationships at lag 0 matches cor() and drops short overlaps", {
@@ -122,12 +122,12 @@ test_that("anchored_variable_set is the anchor plus the k strongest correlations
 
 test_that("relationship charts and the ranking table build", {
   panel <- relationship_panel()
-  matrix_long <- correlation_matrix(panel, c("x_series", "noise_series", "opposite_series", "y_series"), min(panel$date), max(panel$date))
+  anchored <- anchor_correlations(panel, c("x_series", "noise_series", "opposite_series", "y_series"), "x_series", min(panel$date), max(panel$date))
   ranking <- rank_relationships(panel, relationship_catalog(), "x_series", min(panel$date), max(panel$date), best_lag = TRUE, max_lag = 6)
 
   for (mode in c("light", "dark")) {
-    expect_s3_class(plot_correlation_heatmap(matrix_long, mode, "spearman"), "ggplot")
-    expect_no_warning(ggplot2::ggplot_build(plot_correlation_heatmap(matrix_long, mode)))
+    expect_s3_class(plot_correlation_heatmap(anchored, "x_series", "Y", mode, "spearman"), "ggplot")
+    expect_no_warning(ggplot2::ggplot_build(plot_correlation_heatmap(anchored, "x_series", "X", mode)))
     expect_s3_class(plot_relationship_ranking(ranking, "X", best_lag = TRUE, mode = mode), "ggplot")
     expect_s3_class(plot_relationship_ranking(mutate(ranking, lag = 0L), "X", mode = mode), "ggplot")
   }
@@ -139,30 +139,27 @@ test_that("relationship charts and the ranking table build", {
   expect_false("Lag" %in% names(without_lag))
 })
 
-test_that("many variables turn the cell numbers off", {
-  set.seed(3)
-  wide <- as_tibble(matrix(rnorm(60 * 24), ncol = 24, dimnames = list(NULL, paste0("v", 1:24))))
-  wide$date <- seq(as.Date("2000-01-01"), by = "month", length.out = 60)
-  result <- correlation_matrix(wide, paste0("v", 1:24), min(wide$date), max(wide$date))
-  plot <- plot_correlation_heatmap(result)
-  expect_false(any(vapply(plot$layers, function(layer) inherits(layer$geom, "GeomText"), logical(1))))
+test_that("the heatmap always names the compared variable and shows one tile per other variable", {
+  panel <- relationship_panel()
+  anchored <- anchor_correlations(panel, c("x_series", "noise_series", "opposite_series", "y_series"), "x_series", min(panel$date), max(panel$date))
+  for (side in c("X", "Y")) {
+    chart <- plot_correlation_heatmap(anchored, "x_series", side)
+    drawn <- ggplot2::ggplot_build(chart)$data[[1]]
+    expect_equal(nrow(drawn), 3)
+    expect_match(chart$labels$title, "x_series")
+    expect_equal(unique(as.character(chart$data$anchor_name)), paste0("x_series (", side, " variable)"))
+  }
+  chart <- plot_correlation_heatmap(anchored, "x_series")
+  expect_equal(levels(chart$data$variable), rev(anchored$variable))
 })
 
 test_that("heatmap and ranking exports have clear column names", {
   panel <- relationship_panel()
-  matrix_long <- correlation_matrix(panel, c("x_series", "y_series"), min(panel$date), max(panel$date))
+  anchored <- anchor_correlations(panel, c("x_series", "y_series"), "x_series", min(panel$date), max(panel$date))
   ranking <- rank_relationships(panel, relationship_catalog(), "x_series", min(panel$date), max(panel$date))
-  expect_equal(names(export_heatmap(matrix_long)), c("variable_x", "variable_y", "correlation", "n_months"))
+  expect_equal(names(export_heatmap(anchored, "x_series")), c("anchor", "variable", "correlation", "n_months"))
   expect_equal(
     names(export_ranking(ranking, "x_series")),
     c("anchor", "variable", "group", "correlation", "n_months", "lag_months_anchor_leads")
   )
-})
-
-test_that("the heatmap draws only the lower triangle including the diagonal", {
-  panel <- relationship_panel()
-  variables <- c("x_series", "noise_series", "opposite_series", "y_series")
-  result <- correlation_matrix(panel, variables, min(panel$date), max(panel$date))
-  drawn <- ggplot2::ggplot_build(plot_correlation_heatmap(result))$data[[1]]
-  expect_equal(nrow(drawn), length(variables) * (length(variables) + 1) / 2)
 })

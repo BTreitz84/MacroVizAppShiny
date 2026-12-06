@@ -6,7 +6,7 @@ Shiny app for exploring how US macro and factor series relate to each other. Mon
 - **Over time:** both series with recession shading, standardized to share one axis, or the rolling and expanding correlation.
 - **By period:** one panel per decade, per era (your own start years), or recession vs expansion.
 - **Lead / lag:** tries every lead and lag from -24 to +24 months.
-- **Relationships:** a clustered lower-triangle correlation heatmap that starts with the top k variables most correlated with the X (or Y) variable and lets you add or remove variables freely, and a ranking of every variable by how closely it moves with X (or Y), optionally at its best lead or lag.
+- **Relationships:** a correlation heatmap of the X (or Y) variable against a set of variables, sorted from most positive to most negative, that starts with the top k most correlated and lets you add or remove variables freely (the compared variable is named on the chart), and a ranking of every variable by how closely it moves with X (or Y), optionally at its best lead or lag.
 - **Data:** a searchable overview table. Click a variable for its source link, definition, coverage, data-quality notes and history chart.
 - **Layout:** the variables, lags, dates and correlation measure live in the sidebar; each tab's own options sit in a toolbar at the top of the tab.
 - **Everywhere:** Pearson or Spearman (rank) correlation, an optional control variable for partial correlation (Scatter, Over time, By period, Lead / lag), summary cards, famous-relationship presets, a button to swap X and Y, PNG and CSV downloads of the open view, shareable links that reopen the same view, and a light and dark mode.
