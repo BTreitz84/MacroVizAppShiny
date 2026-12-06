@@ -1,5 +1,5 @@
 non_variable_columns <- c("date", "recession", "decade")
-factor_sources <- c("french", "aqr", "q_factors", "robeco", "pastor", "yahoo")
+factor_sources <- c("french", "aqr", "q_factors", "robeco", "pastor", "yahoo", "fed_ebp")
 
 variable_columns <- function(panel) {
   setdiff(names(panel), non_variable_columns)

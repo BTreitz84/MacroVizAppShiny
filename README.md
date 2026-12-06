@@ -1,6 +1,6 @@
 # MacroVizAppShiny
 
-Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 152 variables, 1920 to the latest complete month.
+Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 154 variables, 1920 to the latest complete month.
 
 - **Scatter:** dots with a fit, or a connected path that joins the months in time order. Hover a point to see its month and values; click it to mark that month on every chart.
 - **Over time:** both series with recession shading, standardized to share one axis, or the rolling and expanding correlation.
@@ -92,6 +92,7 @@ This project is for educational, entertainment and informational purposes only. 
 | Frozen April 2023 workbook | The 3 `legacy` variables listed above | The original providers of each series |
 | Robeco | VOL and CMS factors | Robeco |
 | Pastor-Stambaugh | Traded liquidity factor | Lubos Pastor and Robert F. Stambaugh |
+| Federal Reserve Board | GZ credit spread and excess bond premium (FEDS Notes file) | Favara, Gilchrist, Lewis and Zakrajsek |
 | Yahoo Finance | S&P 500 index (^GSPC) | Yahoo Finance and S&P Dow Jones Indices; Yahoo's terms of use apply |
 
 - Full attribution, one row per variable, and the bibliography are in `docs/DATA_SOURCES.md`, `docs/data_sources.csv` and `docs/references.bib`.

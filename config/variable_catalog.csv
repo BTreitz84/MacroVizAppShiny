@@ -20,6 +20,8 @@ CCC-Yield,Credit yields,level_pct,legacy,,,none,TRUE,CCC-Yield,
 Comm. Paper 30 Day Yield,Credit yields,level_pct,fred,DCPF1M,daily,none,TRUE,,
 Comm. Paper 90 Day Yield,Credit yields,level_pct,fred,DCPF3M,daily,none,TRUE,,
 Baa minus 10yr Treasury Spread,Credit yields,level_pct,fred,BAA10YM,monthly,none,TRUE,,
+GZ Credit Spread,Credit yields,level_pp,fed_ebp,gz_spread,monthly,none,FALSE,,Gilchrist-Zakrajsek credit spread
+Excess Bond Premium,Credit yields,level_pp,fed_ebp,ebp,monthly,none,FALSE,,Excess bond premium component of the GZ credit spread
 Consumer Price Index,Inflation and prices,yoy_pct,fred,CPIAUCSL,monthly,yoy_pct,TRUE,,
 Core CPI,Inflation and prices,yoy_pct,fred,CPILFESL,monthly,yoy_pct,TRUE,,
 Core PCE Price Index,Inflation and prices,yoy_pct,fred,PCEPILFE,monthly,yoy_pct,TRUE,,

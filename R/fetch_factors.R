@@ -188,6 +188,25 @@ fetch_yahoo_sp500 <- function(today = Sys.Date()) {
   parse_yahoo_chart(paste(readLines(path, warn = FALSE), collapse = ""), "SP500", last_complete_month_end(today))
 }
 
+fed_ebp_url <- "https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv"
+fed_ebp_columns <- c("gz_spread", "ebp")
+
+parse_fed_ebp_lines <- function(lines) {
+  read_csv(
+    I(paste(lines, collapse = "\n")),
+    col_types = cols(.default = col_double(), date = col_date()),
+    progress = FALSE
+  ) |>
+    select(date, all_of(fed_ebp_columns)) |>
+    pivot_longer(-date, names_to = "source_id", values_to = "value") |>
+    transmute(source = "fed_ebp", source_id, date = first_of_month(date), value) |>
+    filter(!is.na(value))
+}
+
+fetch_fed_ebp <- function() {
+  parse_fed_ebp_lines(readLines(download_file(fed_ebp_url, ".csv"), warn = FALSE))
+}
+
 factor_fetchers <- function() {
   c(
     setNames(lapply(french_file_stems, function(stem) function() fetch_french_file(stem)), french_file_stems),
@@ -195,7 +214,7 @@ factor_fetchers <- function() {
       lapply(unique(aqr_sheets$file_name), function(file) function() fetch_aqr_file(file)),
       unique(aqr_sheets$file_name)
     ),
-    list(q_factors = fetch_q_factors, robeco = fetch_robeco, pastor = fetch_pastor_liquidity, yahoo = fetch_yahoo_sp500)
+    list(q_factors = fetch_q_factors, robeco = fetch_robeco, pastor = fetch_pastor_liquidity, yahoo = fetch_yahoo_sp500, fed_ebp = fetch_fed_ebp)
   )
 }
 

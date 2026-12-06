@@ -8,7 +8,8 @@ source_names <- c(
   shadow = "Published shadow short rate estimates",
   robeco = "Robeco data sets: volatility-sorted portfolios",
   pastor = "Pastor-Stambaugh liquidity factors",
-  yahoo = "Yahoo Finance"
+  yahoo = "Yahoo Finance",
+  fed_ebp = "Federal Reserve Board, FEDS Notes (excess bond premium)"
 )
 
 source_pages <- c(
@@ -17,7 +18,8 @@ source_pages <- c(
   q_factors = "http://global-q.org/factors.html",
   robeco = "https://www.robeco.com/en-uk/insights/2022/04/data-sets-volatility-sorted-portfolios",
   pastor = "https://fnce.wharton.upenn.edu/profile/stambaug/",
-  yahoo = "https://finance.yahoo.com/quote/%5EGSPC"
+  yahoo = "https://finance.yahoo.com/quote/%5EGSPC",
+  fed_ebp = "https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html"
 )
 
 frequency_notes <- c(

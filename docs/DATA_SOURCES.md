@@ -2,7 +2,7 @@
 
 Every variable in the app, where it comes from and which paper to cite for it.
 
-- `docs/data_sources.csv`: one row per variable (152 variables plus the NBER recession flag): provider, original title, units, frequency, URL, citation keys, and an origin status.
+- `docs/data_sources.csv`: one row per variable (154 variables plus the NBER recession flag): provider, original title, units, frequency, URL, citation keys, and an origin status.
 - `docs/references.bib`: BibTeX entries for every citation key used in the table.
 - `config/source_references.csv`: the hand-written mapping from source and series to provider, citation and status. Edit this file, not the CSV in `docs/`.
 - Rebuild with `source("scripts/build_source_compendium.R")`. It asks the FRED API for the release and provider of each FRED series and stops if a citation key is missing from the `.bib` file.
@@ -13,7 +13,7 @@ Origin status:
 - **probable**: inferred from names or from project notes, not confirmed against a source document. Treat the citation as a suggestion until checked.
 - **unknown**: no source found.
 
-Retrieval: FRED, Ken French, AQR, Global-q, Robeco, the Pastor-Stambaugh liquidity file and Yahoo Finance are downloaded by the update scripts (the FRED provenance was retrieved on 5 December 2026). The shock and shadow rate files and the frozen workbook were copied from local folders; their file names and md5 sums are in `data/raw/shocks/` and `data/raw/shadow_rates/` (not in git).
+Retrieval: FRED, Ken French, AQR, Global-q, Robeco, the Pastor-Stambaugh liquidity file, the Fed Board excess bond premium file and Yahoo Finance are downloaded by the update scripts (the FRED provenance was retrieved on 5 December 2026). The shock and shadow rate files and the frozen workbook were copied from local folders; their file names and md5 sums are in `data/raw/shocks/` and `data/raw/shadow_rates/` (not in git).
 
 ## 1. FRED and the NBER recession flag (101 series)
 
@@ -39,6 +39,7 @@ Downloaded through the FRED API (Federal Reserve Bank of St. Louis, `\cite{fred}
 | q-factors expected growth | Global-q | Hou, Mo, Xue and Zhang (2021), probable |
 | VOL (low-volatility factor) and CMS (conservative minus speculative) | Robeco data set "Volatility-sorted portfolios" | Blitz and van Vliet (2007, 2018) |
 | LIQF (traded liquidity factor LIQ_V) | Pastor-Stambaugh liquidity file (Wharton) | Pastor and Stambaugh (2003) |
+| GZ credit spread and excess bond premium | Federal Reserve Board, FEDS Note file ebp_csv.csv | Favara, Gilchrist, Lewis and Zakrajsek (2016); Gilchrist and Zakrajsek (2012) |
 | S&P 500 price index | Yahoo Finance, ^GSPC daily closes averaged to months | S&P Dow Jones Indices; Yahoo Finance terms apply |
 
 ## 3. Monetary policy shocks (21 series)
@@ -86,6 +87,7 @@ Only three variables still come from the workbook. All are marked "stale" in the
 - **Jarocinski (2024)**: only the volume (144) and article number (103548) are recorded; the DOI is not.
 - **Brave, Butters and Kelley (2019)**: the volume is not recorded.
 - **Blitz and van Vliet (2018)**: the issue number is not confirmed.
+- **GZ spread and EBP**: the page does not state the unit (percentage points assumed, marked unverified). The Board revises the whole history each month, so values can change between updates.
 - **Yahoo Finance**: its terms of use restrict redistribution of its data. The S&P 500 series is derived from it and is part of the processed panel in this repository.
 - **Software** (R packages) is not included in this compendium.
 
@@ -115,11 +117,15 @@ Carhart, M. M. (1997). On persistence in mutual fund performance. *Journal of Fi
 
 Fama, E. F. and French, K. R. (2015). A five-factor asset pricing model. *Journal of Financial Economics*, 116(1), 1-22.
 
+Favara, G., Gilchrist, S., Lewis, K. F. and Zakrajsek, E. (2016). Updating the recession risk and the excess bond premium. FEDS Notes, Board of Governors of the Federal Reserve System, 6 October 2016. https://doi.org/10.17016/2380-7172.1836
+
 Federal Reserve Bank of St. Louis. FRED, Federal Reserve Economic Data. https://fred.stlouisfed.org
 
 Frazzini, A. and Pedersen, L. H. (2014). Betting against beta. *Journal of Financial Economics*, 111(1), 1-25.
 
 French, K. R. Data Library. Tuck School of Business at Dartmouth. https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
+
+Gilchrist, S. and Zakrajsek, E. (2012). Credit spreads and business cycle fluctuations. *American Economic Review*, 102(4), 1692-1720.
 
 Gurkaynak, R. S., Sack, B. and Swanson, E. T. (2005). Do actions speak louder than words? The response of asset prices to monetary policy actions and statements. *International Journal of Central Banking*, 1(1), 55-93. (Not used for a series in the app; the GSS series were dropped.)
 

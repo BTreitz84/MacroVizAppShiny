@@ -1,6 +1,7 @@
 unit_labels <- c(
   yoy_pct = "YoY change, %",
   level_pct = "level, %",
+  level_pp = "level, percentage points",
   level_hours = "level, hours per week",
   level_persons = "level, persons",
   level_index = "index level",

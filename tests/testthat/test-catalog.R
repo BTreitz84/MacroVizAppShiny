@@ -2,7 +2,7 @@ test_that("the shipped catalog has unique labels and known units", {
   catalog <- read_catalog()
   expect_equal(anyDuplicated(catalog$label), 0)
   expect_true(all(catalog$unit %in% names(unit_labels)))
-  expect_true(all(catalog$source %in% c("fred", "french", "aqr", "q_factors", "legacy", "shocks", "shadow", "robeco", "pastor", "yahoo")))
+  expect_true(all(catalog$source %in% c("fred", "french", "aqr", "q_factors", "legacy", "shocks", "shadow", "robeco", "pastor", "yahoo", "fed_ebp")))
   expect_true(all(catalog$transform %in% c("none", "yoy_pct", "inverse_yoy_pct", "cumulative_change_12m")))
 })
 

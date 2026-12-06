@@ -65,3 +65,16 @@ test_that("assemble_panel applies the transform to factor sources", {
   panel <- assemble_panel(catalog, fred_observations, factor_returns, NULL)
   expect_equal(filter(panel, date >= months[1])$Level[13:14], c(10, 21))
 })
+
+test_that("parse_fed_ebp_lines returns the GZ spread and the excess bond premium as monthly series", {
+  lines <- c(
+    "date,gz_spread,ebp,est_prob",
+    "1973-01-01,1.13,-0.05,0.18",
+    "1973-02-01,1.08,NA,0.17"
+  )
+  result <- parse_fed_ebp_lines(lines)
+  expect_setequal(result$source_id, c("gz_spread", "ebp"))
+  expect_equal(unique(result$source), "fed_ebp")
+  expect_equal(filter(result, source_id == "gz_spread")$value, c(1.13, 1.08))
+  expect_equal(filter(result, source_id == "ebp")$date, as.Date("1973-01-01"))
+})
