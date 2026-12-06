@@ -2,7 +2,7 @@
 
 Every variable in the app, where it comes from and which paper to cite for it.
 
-- `docs/data_sources.csv`: one row per variable (169 variables plus the NBER recession flag): provider, original title, units, frequency, URL, citation keys, and an origin status.
+- `docs/data_sources.csv`: one row per variable (167 variables plus the NBER recession flag): provider, original title, units, frequency, URL, citation keys, and an origin status.
 - `docs/references.bib`: BibTeX entries for every citation key used in the table.
 - `config/source_references.csv`: the hand-written mapping from source and series to provider, citation and status. Edit this file, not the CSV in `docs/`.
 - Rebuild with `source("scripts/build_source_compendium.R")`. It asks the FRED API for the release and provider of each FRED series and stops if a citation key is missing from the `.bib` file.
@@ -54,13 +54,12 @@ Event-level series from the authors' files, summed by month with zeros between a
 | Boehm-Kroner non-yield | Boehm_Kroner_NonYieldShock.xlsx | Boehm and Kroner (2025) | verified |
 | RiskShift SR, LR, RS | RISKSHIFT_DATA.xls | Kroencke, Schmeling and Schrimpf (2021) | verified |
 
-## 4. Shadow rates (4 series)
+## 4. Shadow rates (2 series)
 
 | Series | Source file | Cite | Status |
 | --- | --- | --- | --- |
-| Krippner shadow rate, US and euro area (monthly average) | SSR_Estimates_20250730.xlsx | Krippner (2013, 2015); LJKmfa.com | verified |
+| Krippner shadow rate, US (monthly average) | SSR_Estimates_20250730.xlsx | Krippner (2013, 2015); LJKmfa.com | verified |
 | Wu-Xia shadow rate, US (Jan 1990 to Jun 2023) | shadowrate_US.xls | Wu and Xia (2016) | probable |
-| Wu-Xia shadow rate, euro area (Sep 2004 to Aug 2022) | shadowrate_ECB.xls | Wu and Xia (2020) | probable |
 
 ## 5. Frozen April 2023 workbook (27 variables)
 
@@ -77,7 +76,7 @@ Event-level series from the authors' files, summed by month with zeros between a
 
 ## Open questions
 
-- **Legacy factor values**: while tracing the sources I compared the workbook with the source files. For the Stambaugh mispricing and anomaly series, VOL and CMS, the workbook values are not the monthly returns in the source files. The first 12 months of MGMT, for example, equal the compounded cumulative return of the monthly series, but later months do not match it, and correlations with the monthly values are only about 0.2 to 0.3. The transformation is unresolved. These columns are labelled "monthly return, %" in the app, which is probably wrong. LIQF also matches none of the three columns of the Pastor-Stambaugh file well (about 0.26 with the traded factor).
+- **Legacy factor values**: the Stambaugh mispricing and anomaly series, VOL, CMS and LIQF (19 variables) are 12-month changes, not monthly returns, and are labelled "12-month change" in the app (confirmed by the project owner). Compared with the source files, the workbook values match a trailing 12-month compounded return only for the first one to three years and diverge strongly afterwards, so the exact construction is not reproduced. LIQF is the traded liquidity factor (LIQ_V) of the Pastor-Stambaugh file.
 - **Legacy series in general**: the workbook has no documentation. The FRED-sourced ones (BBK components, BBB and CCC yields, Wilshire 5000) rest on your statement; their FRED series ids were never recorded. The BBK components do exist on FRED today, and the BBB and CCC yields exist there for the last three years only. The mispricing and anomaly series (Stambaugh and Yuan) are inferred from their names.
 - **Jarocinski-Karadi, Bu-Rogers-Wu, Wu-Xia files**: they have no readme. The JK attribution rests on the file name; Wu-Xia on the file names and your pointer.
 - **Jarocinski (2024)**: only the volume (144) and article number (103548) are recorded; the DOI is not.

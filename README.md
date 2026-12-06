@@ -1,6 +1,6 @@
 # MacroVizAppShiny
 
-Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 169 variables, 1920 to the latest complete month.
+Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 167 variables, 1920 to the latest complete month.
 
 - **Scatter:** dots with a fit, or a connected path that joins the months in time order. Hover a point to see its month and values; click it to mark that month on every chart.
 - **Over time:** both series with recession shading, standardized to share one axis, or the rolling and expanding correlation.
@@ -27,7 +27,7 @@ shiny::runApp()
 - `update_fred.R` downloads every FRED series in the catalog (plus the NBER recession flag) and stops at the last complete month.
 - `update_factors.R` downloads the factor returns: Ken French, AQR and the q-factors.
 - `update_shocks.R` copies the published monetary policy shock files from the folder named in `config/shock_source_folder.txt` into `data/raw/shocks/`, reads every series listed in `config/shock_series.csv` at event level, sums it by month (zero in months without an event, only between the series' first and last event month) and compares the sums with the authors' own monthly files (`shock_validation.csv`).
-- `update_shadow_rates.R` copies the Krippner and Wu-Xia shadow rate files (the folders are listed in `config/shadow_series.csv`) into `data/raw/shadow_rates/` and reads the US and euro-area monthly series.
+- `update_shadow_rates.R` copies the Krippner and Wu-Xia shadow rate files (the folders are listed in `config/shadow_series.csv`) into `data/raw/shadow_rates/` and reads the US monthly series.
 - `build_data.R` turns the raw downloads into the panel the app reads.
 - The app only reads `data/processed/`. It never downloads or transforms anything.
 
@@ -87,7 +87,7 @@ This project is for educational, entertainment and informational purposes only. 
 | AQR Data Library | Market, size, HML Devil, momentum, quality, betting against beta and time-series momentum factors | AQR Capital Management |
 | Global-q | q-factors | Kewei Hou, Chen Xue and Lu Zhang |
 | Authors' shock files | 21 monetary policy shock series | Swanson, Acosta-Brennan-Jacobson, Jarocinski-Karadi, Jarocinski, Bauer-Swanson, Lewis, Bu-Rogers-Wu, Boehm-Kroner, Kroencke-Schmeling-Schrimpf |
-| Shadow rate files | Krippner and Wu-Xia shadow rates, US and euro area | Leo Krippner; Jing Cynthia Wu and Fan Dora Xia |
+| Shadow rate files | Krippner and Wu-Xia shadow rates, US | Leo Krippner; Jing Cynthia Wu and Fan Dora Xia |
 | Frozen April 2023 workbook | The 27 `legacy` variables listed above | The original authors of each series |
 
 - Full attribution, one row per variable, and the bibliography are in `docs/DATA_SOURCES.md`, `docs/data_sources.csv` and `docs/references.bib`.

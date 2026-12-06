@@ -1,5 +1,3 @@
 series_id,source_folder,file,sheet,header,skip,date_column,value_column
 krippner_ssr_us,C:/Users/treit/Desktop/ACADEMIC PAPERS/PAPER 9 - BANKING RESILIENCE IN GERMANY/Data Input,SSR_Estimates_20250730.xlsx,D. Monthly average SSR series,FALSE,20,...2,...3
-krippner_ssr_ea,C:/Users/treit/Desktop/ACADEMIC PAPERS/PAPER 9 - BANKING RESILIENCE IN GERMANY/Data Input,SSR_Estimates_20250730.xlsx,D. Monthly average SSR series,FALSE,20,...2,...4
 wuxia_ssr_us,C:/Users/treit/Desktop/ACADEMIC PAPERS/OLD - UMP SHOCKS/Data Input/Raw Input,shadowrate_US.xls,Sheet1,FALSE,0,...1,...2
-wuxia_ssr_ea,C:/Users/treit/Desktop/ACADEMIC PAPERS/PAPER 9 - BANKING RESILIENCE IN GERMANY/Data Input,shadowrate_ECB.xls,Sheet1,FALSE,0,...1,...2

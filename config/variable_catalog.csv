@@ -124,25 +124,25 @@ Q-IA,Factors: q-factors,factor_return_pct,q_factors,R_IA,monthly,none,TRUE,,
 Q-ROE,Factors: q-factors,factor_return_pct,q_factors,R_ROE,monthly,none,TRUE,,
 Q-EG,Factors: q-factors,factor_return_pct,q_factors,R_EG,monthly,none,TRUE,,
 Q-RF,Factors: q-factors,factor_return_pct,q_factors,R_F,monthly,none,TRUE,,
-MISPR-MKTRF,Factors: mispricing,factor_return_pct,legacy,,,none,FALSE,MKTRF,
-MISPR-SMB,Factors: mispricing,factor_return_pct,legacy,,,none,FALSE,SMB,
-MISPR-MGMT,Factors: mispricing,factor_return_pct,legacy,,,none,FALSE,MGMT,
-MISPR-PERF,Factors: mispricing,factor_return_pct,legacy,,,none,FALSE,PERF,
-MISPR-RF,Factors: mispricing,factor_return_pct,legacy,,,none,FALSE,RF,
-ANOMALY-ACCRUAL_ADJ,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,ACCRUAL_ADJ,
-ANOMALY-ASSET_GROWTH,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,ASSET_GROWTH,
-ANOMALY-COMPOSITE_ISSUE,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,COMPOSITE_ISSUE,
-ANOMALY-DISTRESS,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,DISTRESS,
-ANOMALY-GP_ADJ,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,GP_ADJ,
-ANOMALY-INVASSET,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,INVASSET,
-ANOMALY-MOMENTUM,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,MOMENTUM,
-ANOMALY-NOA,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,NOA,
-ANOMALY-OSCORE,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,OSCORE,
-ANOMALY-ROA,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,ROA,
-ANOMALY-STOCK_ISSUE,Factors: anomaly spreads,factor_return_pct,legacy,,,none,FALSE,STOCK_ISSUE,
-VOL,Factors: other,unknown,legacy,,,none,FALSE,VOL,
-CMS,Factors: other,unknown,legacy,,,none,FALSE,CMS,
-LIQF,Factors: other,factor_return_pct,legacy,,,none,FALSE,LIQF,
+MISPR-MKTRF,Factors: mispricing,change_12m,legacy,,,none,TRUE,MKTRF,
+MISPR-SMB,Factors: mispricing,change_12m,legacy,,,none,TRUE,SMB,
+MISPR-MGMT,Factors: mispricing,change_12m,legacy,,,none,TRUE,MGMT,
+MISPR-PERF,Factors: mispricing,change_12m,legacy,,,none,TRUE,PERF,
+MISPR-RF,Factors: mispricing,change_12m,legacy,,,none,TRUE,RF,
+ANOMALY-ACCRUAL_ADJ,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,ACCRUAL_ADJ,
+ANOMALY-ASSET_GROWTH,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,ASSET_GROWTH,
+ANOMALY-COMPOSITE_ISSUE,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,COMPOSITE_ISSUE,
+ANOMALY-DISTRESS,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,DISTRESS,
+ANOMALY-GP_ADJ,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,GP_ADJ,
+ANOMALY-INVASSET,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,INVASSET,
+ANOMALY-MOMENTUM,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,MOMENTUM,
+ANOMALY-NOA,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,NOA,
+ANOMALY-OSCORE,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,OSCORE,
+ANOMALY-ROA,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,ROA,
+ANOMALY-STOCK_ISSUE,Factors: anomaly spreads,change_12m,legacy,,,none,TRUE,STOCK_ISSUE,
+VOL,Factors: other,change_12m,legacy,,,none,TRUE,VOL,
+CMS,Factors: other,change_12m,legacy,,,none,TRUE,CMS,
+LIQF,Factors: other,change_12m,legacy,,,none,TRUE,LIQF,
 Swanson FFR Factor,Monetary policy shocks,std_dev,shocks,swanson_ffr,event,none,TRUE,,Swanson (paper to be confirmed)
 Swanson Forward Guidance Factor,Monetary policy shocks,std_dev,shocks,swanson_fg,event,none,TRUE,,Swanson (paper to be confirmed)
 Swanson LSAP Factor,Monetary policy shocks,std_dev,shocks,swanson_lsap,event,none,TRUE,,Swanson (paper to be confirmed)
@@ -165,6 +165,4 @@ RiskShift SR,Monetary policy shocks,unknown,shocks,riskshift_sr,event,none,FALSE
 RiskShift LR,Monetary policy shocks,unknown,shocks,riskshift_lr,event,none,FALSE,,Kroencke-Schmeling-Schrimpf (2021)
 RiskShift RS,Monetary policy shocks,unknown,shocks,riskshift_rs,event,none,FALSE,,Kroencke-Schmeling-Schrimpf (2021)
 Krippner Shadow Rate (US),Shadow rates,level_pct,shadow,krippner_ssr_us,monthly,none,TRUE,,Krippner shadow short rate (monthly average)
-Krippner Shadow Rate (Euro Area),Shadow rates,level_pct,shadow,krippner_ssr_ea,monthly,none,TRUE,,Krippner shadow short rate (monthly average)
 Wu-Xia Shadow Rate (US),Shadow rates,level_pct,shadow,wuxia_ssr_us,monthly,none,TRUE,,Wu-Xia shadow federal funds rate
-Wu-Xia Shadow Rate (Euro Area),Shadow rates,level_pct,shadow,wuxia_ssr_ea,monthly,none,TRUE,,Wu-Xia shadow rate for the euro area
