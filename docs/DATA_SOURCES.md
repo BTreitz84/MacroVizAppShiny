@@ -2,7 +2,7 @@
 
 Every variable in the app, where it comes from and which paper to cite for it.
 
-- `docs/data_sources.csv`: one row per variable (167 variables plus the NBER recession flag): provider, original title, units, frequency, URL, citation keys, and an origin status.
+- `docs/data_sources.csv`: one row per variable (152 variables plus the NBER recession flag): provider, original title, units, frequency, URL, citation keys, and an origin status.
 - `docs/references.bib`: BibTeX entries for every citation key used in the table.
 - `config/source_references.csv`: the hand-written mapping from source and series to provider, citation and status. Edit this file, not the CSV in `docs/`.
 - Rebuild with `source("scripts/build_source_compendium.R")`. It asks the FRED API for the release and provider of each FRED series and stops if a citation key is missing from the `.bib` file.
@@ -13,14 +13,14 @@ Origin status:
 - **probable**: inferred from names or from project notes, not confirmed against a source document. Treat the citation as a suggestion until checked.
 - **unknown**: no source found.
 
-Retrieval: FRED, Ken French, AQR and Global-q are downloaded by the update scripts (the FRED provenance was retrieved on 5 December 2026). The shock and shadow rate files and the frozen workbook were copied from local folders; their file names and md5 sums are in `data/raw/shocks/` and `data/raw/shadow_rates/` (not in git).
+Retrieval: FRED, Ken French, AQR, Global-q, Robeco, the Pastor-Stambaugh liquidity file and Yahoo Finance are downloaded by the update scripts (the FRED provenance was retrieved on 5 December 2026). The shock and shadow rate files and the frozen workbook were copied from local folders; their file names and md5 sums are in `data/raw/shocks/` and `data/raw/shadow_rates/` (not in git).
 
-## 1. FRED and the NBER recession flag (96 series)
+## 1. FRED and the NBER recession flag (101 series)
 
 Downloaded through the FRED API (Federal Reserve Bank of St. Louis, `\cite{fred}`). Each series is attributed to its original provider; the provider is recorded per series in `data_sources.csv`. Providers and number of series: Board of Governors of the Federal Reserve System 33, Bureau of Labor Statistics 17, Bureau of Economic Analysis 11, Federal Reserve Bank of St. Louis 9, Federal Reserve Bank of Cleveland 4, Census Bureau 4, Indiana Business Research Center 3, Federal Reserve Bank of Chicago 2, Moody's 2, Census Bureau with the Department of Housing and Urban Development 2, University of Michigan 2, and one each from Baker-Bloom-Davis, Cboe, Freddie Mac, S&P Dow Jones Indices, the Treasury Fiscal Service, the Employment and Training Administration and the Energy Information Administration.
 
 - The NBER recession flag is `USREC` on FRED.
-- The three BBK series (`BBKMGDP`, `BBKMCOIX`, `BBKMLEIX`) are the Brave-Butters-Kelley indices; cite `brave2019`.
+- The eight BBK series (`BBKMGDP`, `BBKMCOIX`, `BBKMLEIX`, `BBKMCY`, `BBKMIR`, `BBKMCLA`, `BBKMCLE`, `BBKMTRD`) are the Brave-Butters-Kelley index and its components; cite `brave2019`.
 - Some series come from third parties with their own terms. Check the series page on FRED before reusing them.
 - The currency series are all quoted as foreign currency per US dollar. FRED publishes the Euro, Pound and Australian Dollar the other way round, so the build inverts them before taking the year-over-year change.
 
@@ -37,6 +37,9 @@ Downloaded through the FRED API (Federal Reserve Bank of St. Louis, `\cite{fred}
 | AQR time series momentum | AQR Capital Management | Moskowitz, Ooi and Pedersen (2012), probable |
 | q-factors (market, size, investment, profitability) | Global-q | Hou, Xue and Zhang (2015), probable |
 | q-factors expected growth | Global-q | Hou, Mo, Xue and Zhang (2021), probable |
+| VOL (low-volatility factor) and CMS (conservative minus speculative) | Robeco data set "Volatility-sorted portfolios" | Blitz and van Vliet (2007, 2018) |
+| LIQF (traded liquidity factor LIQ_V) | Pastor-Stambaugh liquidity file (Wharton) | Pastor and Stambaugh (2003) |
+| S&P 500 price index | Yahoo Finance, ^GSPC daily closes averaged to months | S&P Dow Jones Indices; Yahoo Finance terms apply |
 
 ## 3. Monetary policy shocks (21 series)
 
@@ -61,26 +64,29 @@ Event-level series from the authors' files, summed by month with zeros between a
 | Krippner shadow rate, US (monthly average) | SSR_Estimates_20250730.xlsx | Krippner (2013, 2015); LJKmfa.com | verified |
 | Wu-Xia shadow rate, US (Jan 1990 to Jun 2023) | shadowrate_US.xls | Wu and Xia (2016) | probable |
 
-## 5. Frozen April 2023 workbook (27 variables)
+## 5. Frozen April 2023 workbook (3 variables)
 
-| Variables | Probable origin | Status |
+Only three variables still come from the workbook. All are marked "stale" in the build issues.
+
+| Variable | Origin | Status |
 | --- | --- | --- |
-| BBK cycle, irregular, lagging, leading, trend components (5) | FRED (Federal Reserve Bank of Chicago), Brave, Butters and Kelley (2019). Matching FRED series by title: BBKMCY, BBKMIR, BBKMCLA, BBKMCLE, BBKMTRD | verified (provider) |
-| MISPR market, size, MGMT, PERF, RF (5) | Robert Stambaugh's Wharton page, file M4.csv; Stambaugh and Yuan (2017) | verified (source file); legacy values unresolved |
-| ANOMALY accrual, asset growth, composite issuance, distress, gross profitability, investment to assets, momentum, net operating assets, O-score, ROA, stock issuance (11) | Robert Stambaugh's Wharton page, file AnomalyRet_11_Long_Short_Spread.csv; Stambaugh and Yuan (2017) | verified (source file); legacy values unresolved |
-| LIQF | Pastor and Stambaugh (2003); data file on the authors' Wharton page | verified |
-| BBB yield, CCC yield | ICE BofA via FRED. Series ids not recorded; candidates BAMLC0A4CBBBEY and BAMLH0A3HYCEY | verified (provider) |
-| Wilshire 5000 returns | Wilshire Associates via FRED. Series id not recorded and no current FRED series found | verified (provider) |
-| VOL | Robeco data set "Volatility-sorted portfolios", low-volatility factor from portfolios sorted on size and three-year volatility. Blitz and van Vliet (2007) | verified (file) |
-| CMS | Same Robeco data set: Conservative minus Speculative portfolios of the Conservative Formula. Blitz and van Vliet (2018) | verified (file) |
+| BBB yield, CCC yield | ICE BofA via FRED. Series ids not recorded; candidates BAMLC0A4CBBBEY and BAMLH0A3HYCEY. FRED now holds only the last three years, so the workbook history is kept | verified (provider) |
+| Wilshire 5000 returns | Wilshire Associates via FRED (no longer on FRED). Kept as is; the S&P 500 price index was added alongside it | verified (provider) |
+
+## Changes to the workbook variables
+
+- **Moved to live downloads:** BBK components (FRED, as published), VOL and CMS (Robeco, now to Dec 2024), LIQF (Pastor-Stambaugh, now to Dec 2025).
+- **VOL, CMS and LIQF definition:** the workbook values are the 12-month change in the cumulative value of $1 invested in the factor (monthly returns compounded into an index, then the 12-month difference). The build reproduces this from the monthly returns. It is labelled "12-month change in cumulative return index".
+- **Removed:** the Stambaugh and Yuan mispricing factors (5) and the 11 anomaly spreads. The authors' files end in Dec 2016 and are no longer updated, and the workbook's Jan to Nov 2017 values were artifacts (zero returns assumed).
 
 ## Open questions
 
-- **Legacy factor values**: the Stambaugh mispricing and anomaly series, VOL, CMS and LIQF (19 variables) are 12-month changes, not monthly returns, and are labelled "12-month change" in the app (confirmed by the project owner). Compared with the source files, the workbook values match a trailing 12-month compounded return only for the first one to three years and diverge strongly afterwards, so the exact construction is not reproduced. LIQF is the traded liquidity factor (LIQ_V) of the Pastor-Stambaugh file.
-- **Legacy series in general**: the workbook has no documentation. The FRED-sourced ones (BBK components, BBB and CCC yields, Wilshire 5000) rest on your statement; their FRED series ids were never recorded. The BBK components do exist on FRED today, and the BBB and CCC yields exist there for the last three years only. The mispricing and anomaly series (Stambaugh and Yuan) are inferred from their names.
+- **BBB, CCC and Wilshire**: the FRED series ids were never recorded; the provider rests on your statement.
 - **Jarocinski-Karadi, Bu-Rogers-Wu, Wu-Xia files**: they have no readme. The JK attribution rests on the file name; Wu-Xia on the file names and your pointer.
 - **Jarocinski (2024)**: only the volume (144) and article number (103548) are recorded; the DOI is not.
 - **Brave, Butters and Kelley (2019)**: the volume is not recorded.
+- **Blitz and van Vliet (2018)**: the issue number is not confirmed.
+- **Yahoo Finance**: its terms of use restrict redistribution of its data. The S&P 500 series is derived from it and is part of the processed panel in this repository.
 - **Software** (R packages) is not included in this compendium.
 
 ## References
@@ -147,10 +153,10 @@ Pastor, L. and Stambaugh, R. F. Liquidity factor data, 1962-2014. https://facult
 
 Robeco. Data sets: Volatility-sorted portfolios. https://www.robeco.com/en-uk/insights/2022/04/data-sets-volatility-sorted-portfolios
 
-Stambaugh, R. F. and Yuan, Y. (2017). Mispricing factors. *Review of Financial Studies*, 30(4), 1270-1315.
-
 Swanson, E. T. (2021). Measuring the effects of Federal Reserve forward guidance and asset purchases on financial markets. *Journal of Monetary Economics*, 118, 32-53.
 
 Wu, J. C. and Xia, F. D. (2016). Measuring the macroeconomic impact of monetary policy at the zero lower bound. *Journal of Money, Credit and Banking*, 48(2-3), 253-291.
 
 Wu, J. C. and Xia, F. D. (2020). Negative interest rate policy and the yield curve. *Journal of Applied Econometrics*, 35(6), 653-672.
+
+Yahoo Finance. S&P 500 index (^GSPC), historical data. https://finance.yahoo.com/quote/%5EGSPC

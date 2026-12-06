@@ -9,10 +9,23 @@ carry_forward <- function(values, max_gap) {
   ifelse(last_seen > 0 & months_since_seen <= max_gap, carried, NA_real_)
 }
 
+cumulative_change <- function(returns, months) {
+  observed <- which(!is.na(returns))
+  result <- rep(NA_real_, length(returns))
+  if (length(observed) == 0) return(result)
+
+  span <- min(observed):max(observed)
+  index <- cumprod(1 + replace(returns[span], is.na(returns[span]), 0))
+  earlier <- c(rep(1, months), index)[seq_along(index)]
+  result[span] <- index - earlier
+  result
+}
+
 apply_transform <- function(values, transform) {
   switch(
     transform,
     none = values,
+    cumulative_change_12m = cumulative_change(values / 100, 12),
     yoy_pct = (values / lag(values, 12) - 1) * 100,
     inverse_yoy_pct = apply_transform(1 / values, "yoy_pct"),
     stop("Unknown transform: ", transform)
@@ -32,9 +45,9 @@ fred_column <- function(observations, id, native_frequency, transform, dates) {
   apply_transform(values, transform)
 }
 
-factor_column <- function(returns, source_name, factor_id, dates) {
+factor_column <- function(returns, source_name, factor_id, dates, transform = "none") {
   series <- filter(returns, source == source_name, source_id == factor_id)
-  align_to_dates(dates, series$date, series$value)
+  apply_transform(align_to_dates(dates, series$date, series$value), transform)
 }
 
 legacy_column <- function(legacy_workbook, legacy_name, dates) {
@@ -53,7 +66,7 @@ assemble_panel <- function(catalog, fred_observations, factor_returns, legacy_wo
       legacy = legacy_column(legacy_workbook, row$legacy_name, dates),
       shocks = shock_column(shock_months, row$source_id, dates),
       shadow = shadow_column(shadow_rates, row$source_id, dates),
-      factor_column(factor_returns, row$source, row$source_id, dates)
+      factor_column(factor_returns, row$source, row$source_id, dates, row$transform)
     )
   })
   names(columns) <- catalog$label

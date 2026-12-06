@@ -1,6 +1,6 @@
 # MacroVizAppShiny
 
-Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 167 variables, 1920 to the latest complete month.
+Shiny app for exploring how US macro and factor series relate to each other. Monthly data, 152 variables, 1920 to the latest complete month.
 
 - **Scatter:** dots with a fit, or a connected path that joins the months in time order. Hover a point to see its month and values; click it to mark that month on every chart.
 - **Over time:** both series with recession shading, standardized to share one axis, or the rolling and expanding correlation.
@@ -56,7 +56,7 @@ source("tests/testthat.R")
 | `data/raw/shocks/` | Copies of the shock source files, event-level and monthly shock tables, a series index, the validation table, source file md5 sums and a failures file. |
 | `data/raw/shadow_rates/` | Copies of the shadow rate source files, the monthly series, an index, md5 sums and a failures file. |
 | `data/raw/update_meta.parquet` | One row per update run: run id, timestamp, git commit, series requested and failed, date range, runtime, warnings. |
-| `data/raw/macro_data_2023-04.xlsx` | Frozen April 2023 workbook. Source only for the 27 `legacy` variables below. |
+| `data/raw/macro_data_2023-04.xlsx` | Frozen April 2023 workbook. Source only for the 3 `legacy` variables below. |
 | `data/processed/macro_panel.parquet` | Clean monthly panel the app reads. |
 | `data/processed/build_meta.parquet` | One row per build: run id, update run ids, data vintage, sample, parameters, runtime, warnings. |
 | `data/processed/build_issues.csv` | Data-quality findings from each build. Nothing is dropped silently. |
@@ -73,7 +73,8 @@ source("tests/testthat.R")
 
 - Daily and weekly FRED series are averaged to months by FRED. Quarterly series are carried across the three months of their quarter.
 - `yoy_pct` variables are year-over-year percent changes computed from the raw levels. Factor returns are monthly percent returns.
-- Where a variable's source is `legacy`, the values come from the frozen workbook and stop at its end date. These are flagged as stale in `build_issues.csv`. The reasons: ICE BofA BBB and CCC yields (FRED now keeps only three years), the Wilshire 5000 (removed from FRED), the BBK subcomponents (not downloaded by the update script), and the VOL, CMS, mispricing, anomaly and LIQF series (the authors stopped publishing at the old addresses).
+- Where a variable's source is `legacy` (ICE BofA BBB and CCC yields, whose history FRED no longer carries, and the Wilshire 5000, removed from FRED), the values come from the frozen workbook and stop at its end date. These are flagged as stale in `build_issues.csv`.
+- `VOL`, `CMS` and `LIQF` are monthly factor returns compounded into an index; the app shows the 12-month change in that index.
 - Lags rely on the panel being a complete monthly sequence. The build stops if it is not.
 
 ## Data sources and terms
@@ -88,7 +89,10 @@ This project is for educational, entertainment and informational purposes only. 
 | Global-q | q-factors | Kewei Hou, Chen Xue and Lu Zhang |
 | Authors' shock files | 21 monetary policy shock series | Swanson, Acosta-Brennan-Jacobson, Jarocinski-Karadi, Jarocinski, Bauer-Swanson, Lewis, Bu-Rogers-Wu, Boehm-Kroner, Kroencke-Schmeling-Schrimpf |
 | Shadow rate files | Krippner and Wu-Xia shadow rates, US | Leo Krippner; Jing Cynthia Wu and Fan Dora Xia |
-| Frozen April 2023 workbook | The 27 `legacy` variables listed above | The original authors of each series |
+| Frozen April 2023 workbook | The 3 `legacy` variables listed above | The original providers of each series |
+| Robeco | VOL and CMS factors | Robeco |
+| Pastor-Stambaugh | Traded liquidity factor | Lubos Pastor and Robert F. Stambaugh |
+| Yahoo Finance | S&P 500 index (^GSPC) | Yahoo Finance and S&P Dow Jones Indices; Yahoo's terms of use apply |
 
 - Full attribution, one row per variable, and the bibliography are in `docs/DATA_SOURCES.md`, `docs/data_sources.csv` and `docs/references.bib`.
 - This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.

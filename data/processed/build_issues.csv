@@ -2,36 +2,10 @@ check,variable,detail
 stale_variable,BBB Yield,"last observation 2023-03, 44 months before panel end"
 stale_variable,CCC-Yield,"last observation 2023-03, 44 months before panel end"
 stale_variable,Wilshire 5000 Returns,"last observation 2023-03, 44 months before panel end"
-stale_variable,BBK-Cycle Component,"last observation 2023-02, 45 months before panel end"
-stale_variable,BBK-Irregular Component,"last observation 2022-12, 47 months before panel end"
-stale_variable,BBK-Lagging Subcomponent,"last observation 2023-02, 45 months before panel end"
-stale_variable,BBK-Leading Subcomponent,"last observation 2023-02, 45 months before panel end"
-stale_variable,BBK-Trend Component,"last observation 2023-02, 45 months before panel end"
-stale_variable,MISPR-MKTRF,"last observation 2017-11, 108 months before panel end"
-stale_variable,MISPR-SMB,"last observation 2017-11, 108 months before panel end"
-stale_variable,MISPR-MGMT,"last observation 2017-11, 108 months before panel end"
-stale_variable,MISPR-PERF,"last observation 2017-11, 108 months before panel end"
-stale_variable,MISPR-RF,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-ACCRUAL_ADJ,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-ASSET_GROWTH,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-COMPOSITE_ISSUE,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-DISTRESS,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-GP_ADJ,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-INVASSET,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-MOMENTUM,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-NOA,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-OSCORE,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-ROA,"last observation 2017-11, 108 months before panel end"
-stale_variable,ANOMALY-STOCK_ISSUE,"last observation 2017-11, 108 months before panel end"
-stale_variable,VOL,"last observation 2022-11, 48 months before panel end"
-stale_variable,CMS,"last observation 2022-11, 48 months before panel end"
-stale_variable,LIQF,"last observation 2022-11, 48 months before panel end"
+stale_variable,VOL,"last observation 2024-12, 23 months before panel end"
+stale_variable,CMS,"last observation 2024-12, 23 months before panel end"
 stale_variable,Krippner Shadow Rate (US),"last observation 2025-07, 16 months before panel end"
 stale_variable,Wu-Xia Shadow Rate (US),"last observation 2023-06, 41 months before panel end"
 extreme_values,Total Reserves,largest deviation is 155 times the interquartile range
 extreme_values,M1 Money Supply,largest deviation is 61 times the interquartile range
-extreme_values,BBK-Cycle Component,largest deviation is 2369 times the interquartile range
-extreme_values,BBK-Irregular Component,largest deviation is 587 times the interquartile range
-extreme_values,BBK-Lagging Subcomponent,largest deviation is 102 times the interquartile range
-extreme_values,BBK-Leading Subcomponent,largest deviation is 97 times the interquartile range
-extreme_values,CMS,largest deviation is 58 times the interquartile range
+extreme_values,CMS,largest deviation is 69 times the interquartile range

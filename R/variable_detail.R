@@ -5,13 +5,19 @@ source_names <- c(
   q_factors = "Global-q",
   legacy = "Frozen April 2023 workbook",
   shocks = "Published monetary policy shock series",
-  shadow = "Published shadow short rate estimates"
+  shadow = "Published shadow short rate estimates",
+  robeco = "Robeco data sets: volatility-sorted portfolios",
+  pastor = "Pastor-Stambaugh liquidity factors",
+  yahoo = "Yahoo Finance"
 )
 
 source_pages <- c(
   french = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html",
   aqr = "https://www.aqr.com/Insights/Datasets",
-  q_factors = "http://global-q.org/factors.html"
+  q_factors = "http://global-q.org/factors.html",
+  robeco = "https://www.robeco.com/en-uk/insights/2022/04/data-sets-volatility-sorted-portfolios",
+  pastor = "https://fnce.wharton.upenn.edu/profile/stambaug/",
+  yahoo = "https://finance.yahoo.com/quote/%5EGSPC"
 )
 
 frequency_notes <- c(
@@ -25,6 +31,7 @@ frequency_notes <- c(
 transform_notes <- c(
   none = "As published",
   yoy_pct = "Year-over-year percent change, computed from the levels",
+  cumulative_change_12m = "Monthly returns compounded into the value of $1 invested, then the 12-month change in that value",
   inverse_yoy_pct = "Quote inverted to units per US dollar, then year-over-year percent change"
 )
 
@@ -49,7 +56,7 @@ variable_facts <- function(variable, panel, catalog, issues) {
   last_seen <- max(which(seen))
   source_text <- source_names[[entry$source]]
   if (!is.na(entry$source_id)) source_text <- paste0(source_text, ", series ", entry$source_id)
-  if (entry$source %in% c("shocks", "shadow") && "note" %in% names(entry) && !is.na(entry$note)) source_text <- paste0(source_text, "; ", entry$note)
+  if ("note" %in% names(entry) && !is.na(entry$note)) source_text <- paste0(source_text, "; ", entry$note)
   if (!is.na(entry$legacy_name) && entry$source == "legacy") source_text <- paste0(source_text, " (", entry$legacy_name, ")")
 
   tibble(

@@ -7,7 +7,7 @@ unit_labels <- c(
   factor_return_pct = "monthly return, %",
   std_dev = "standard deviations",
   growth_pct = "growth, % annualized",
-  change_12m = "12-month change",
+  change_12m = "12-month change in cumulative return index",
   shock_pp = "shock, percentage points",
   shock_bp = "shock, basis points",
   unknown = "unit unverified"

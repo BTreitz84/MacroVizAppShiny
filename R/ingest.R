@@ -1,4 +1,5 @@
 non_variable_columns <- c("date", "recession", "decade")
+factor_sources <- c("french", "aqr", "q_factors", "robeco", "pastor", "yahoo")
 
 variable_columns <- function(panel) {
   setdiff(names(panel), non_variable_columns)
@@ -41,7 +42,7 @@ assert_catalog_is_consistent <- function(catalog) {
 assert_sources_complete <- function(catalog, fred_observations, factor_returns, shock_events = NULL, shadow_rates = NULL) {
   expected <- bind_rows(
     catalog_for_source(catalog, "fred") |> transmute(source = "fred", source_id),
-    catalog_for_source(catalog, c("french", "aqr", "q_factors")) |> select(source, source_id),
+    catalog_for_source(catalog, factor_sources) |> select(source, source_id),
     catalog_for_source(catalog, c("shocks", "shadow")) |> select(source, source_id),
     tibble(source = "fred", source_id = recession_series_id)
   )
